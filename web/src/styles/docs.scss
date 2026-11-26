@@ -615,6 +615,7 @@ $docs-anchor-offset: 7.5rem;
 
   &-link {
     display: block;
+    position: relative;
     padding: var(--ui-space-1) var(--ui-space-3);
     color: var(--ui-muted-foreground);
     font-size: var(--ui-text-xs);
@@ -623,6 +624,22 @@ $docs-anchor-offset: 7.5rem;
 
     &:hover {
       color: var(--ui-foreground);
+    }
+
+    &.is-active {
+      color: var(--ui-primary-text);
+      background-color: color-mix(in srgb, var(--ui-primary) 8%, transparent);
+      font-weight: var(--ui-font-semibold);
+
+      // Sits on the list's inline-start border, so it mirrors under RTL.
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: -1px;
+        inline-size: 2px;
+        background-color: var(--ui-primary);
+      }
     }
   }
 }

@@ -1,8 +1,9 @@
 ---
 /**
   * Toc — right-hand "On this page" rail.
-  * Pure anchor links to section ids; highlights nothing client-side
-  * (keeps the docs zero-JS beyond Tabs/Dialog/Toaster).
+  * Anchor links to section ids, with the current section highlighted on
+  * scroll. The first link is active in SSR markup so the rail is never
+  * blank before the small observer script runs.
   */
 interface Props {
   items: { id: string; label: string }[];
@@ -16,9 +17,13 @@ const {items} = Astro.props;
   <nav class="docs-toc" aria-label="On this page">
     <p class="docs-toc-title">On this page</p>
     <ul class="docs-toc-list">
-      {items.map((item) => (
+      {items.map((item, index) => (
         <li>
-          <a class="docs-toc-link" href={`#${item.id}`}>
+          <a
+            class:list={["docs-toc-link", index === 0 && "is-active"]}
+            aria-current={index === 0 ? "location" : undefined}
+            href={`#${item.id}`}
+          >
             {item.label}
           </a>
         </li>
@@ -27,3 +32,70 @@ const {items} = Astro.props;
   </nav>
     )
   }
+
+<script>
+  // Highlight the last TOC section whose heading has crossed the anchor
+  // offset. Only ids present in the rail are candidates: pages contain
+  // other ids (hero, nested anchors, demos) that are not TOC entries.
+  const rails = document.querySelectorAll<HTMLElement>(".docs-toc");
+
+  for (const rail of rails) {
+    const links = Array.from(
+      rail.querySelectorAll<HTMLAnchorElement>(".docs-toc-link"),
+    );
+    const sections = links.map((link) =>
+      document.getElementById(decodeURIComponent(link.hash.slice(1))),
+    );
+    if (links.length === 0 || sections.every((section) => !section)) continue;
+
+    let scheduled = false;
+    const update = (): void => {
+      scheduled = false;
+      // Read the offset from the section itself — it already carries the
+      // docs' 7.5rem anchor scroll-margin that clears the sticky header.
+      const firstOffset = parseFloat(
+        getComputedStyle(sections[0]!).scrollMarginBlockStart,
+      );
+      const offset = Number.isFinite(firstOffset) ? firstOffset : 120;
+
+      let active = 0;
+      for (let i = 0; i < sections.length; i++) {
+        const section = sections[i];
+        if (!section) continue;
+        const margin = parseFloat(
+          getComputedStyle(section).scrollMarginBlockStart,
+        );
+        const threshold = Number.isFinite(margin) ? margin : offset;
+        if (section.getBoundingClientRect().top <= threshold) active = i;
+      }
+
+      // A short final section may never reach the threshold; at the very
+      // bottom of the page, highlight the last entry.
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2
+      ) {
+        active = links.length - 1;
+      }
+
+      links.forEach((link, i) => {
+        link.classList.toggle("is-active", i === active);
+        if (i === active) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    };
+
+    const schedule = (): void => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(update);
+    };
+
+    window.addEventListener("scroll", schedule, {passive: true});
+    window.addEventListener("resize", schedule, {passive: true});
+    update();
+  }
+</script>
