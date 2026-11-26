@@ -9,8 +9,13 @@ a11y review in its Definition of Done.
   `<input>` — no `<div onclick>`. ARIA only where semantics fall short.
 - Visible focus via `:focus-visible` rings driven by `--ui-ring`
   (provided by `base.css`; Checkbox draws its own for the custom box).
-- `prefers-reduced-motion` honored globally (`base.css`); animations in
-  Spinner/Skeleton/Button-loading are decorative and suppressed.
+- `prefers-reduced-motion` honored globally (`base.css`), and by every
+  animating component itself: Spinner/Skeleton/Button-loading loops are
+  suppressed, `Reveal` renders its final state, and `Marquee` stops and
+  becomes a scroll container. See `docs/motion.md`.
+- Auto-moving `Marquee` content has a visible zero-JS pause switch by
+  default (WCAG 2.2.2), operable by pointer, touch and keyboard; it is
+  hidden under reduced motion because nothing moves.
 - Color contrast: token pairs (`*-foreground` on solid fills, `*-text` on
   neutral surfaces) target WCAG AA. `tests/contrast.test.ts` asserts every
   documented pair, including both theme blocks. Status Badges/Alerts never
