@@ -480,8 +480,8 @@ const classes = cn(
     border: 1px solid var(--ui-input);
     border-radius: var(--ui-radius-md);
     cursor: pointer;
-    transition: border-color var(--ui-transition-fast),
-    box-shadow var(--ui-transition-fast);
+    transition: border-color var(--ui-duration-fast) var(--ui-ease-standard),
+    box-shadow var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-combobox__trigger:focus-visible {
@@ -514,7 +514,7 @@ const classes = cn(
 
   .aui-combobox__chevron {
     color: var(--ui-muted-foreground);
-    transition: transform var(--ui-transition-fast);
+    transition: transform var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-combobox[data-open] .aui-combobox__chevron {

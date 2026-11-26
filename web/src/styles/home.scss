@@ -222,7 +222,7 @@ html[data-theme="light"] .home-hero .docs-text-gradient {
   border-radius: var(--ui-radius-full);
   background: color-mix(in srgb, var(--ui-background) 45%, transparent);
   backdrop-filter: blur(8px);
-  transition: border-color var(--ui-transition-fast), background-color var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard), background-color var(--ui-duration-fast) var(--ui-ease-standard);
 
   &:hover,
   &:focus-visible {
@@ -233,7 +233,7 @@ html[data-theme="light"] .home-hero .docs-text-gradient {
   svg {
     flex: none;
     color: var(--ui-muted-foreground);
-    transition: translate var(--ui-transition-fast);
+    transition: translate var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   &:hover svg {
@@ -346,7 +346,7 @@ html[data-theme="light"] .home-hero .docs-text-gradient {
   text-decoration: none;
 
   span {
-    transition: translate var(--ui-transition-fast);
+    transition: translate var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   &:hover {
@@ -384,7 +384,7 @@ html[data-theme="light"] .home-hero .docs-text-gradient {
   background:
     radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--home-accent) 10%, transparent), transparent 60%),
     color-mix(in srgb, var(--ui-foreground) 2%, var(--ui-background));
-  transition: border-color var(--ui-transition-fast), transform var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard), transform var(--ui-duration-fast) var(--ui-ease-standard);
 
   &:hover {
     /* transform, not translate: the scroll-driven reveal owns `translate` with fill: both */
@@ -741,8 +741,8 @@ html[data-theme="light"] .home-hero .docs-text-gradient {
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-xl);
   background: color-mix(in srgb, var(--ui-foreground) 2%, var(--ui-background));
-  transition: transform var(--ui-transition-fast), border-color var(--ui-transition-fast),
-  box-shadow var(--ui-transition-fast);
+  transition: transform var(--ui-duration-fast) var(--ui-ease-standard), border-color var(--ui-duration-fast) var(--ui-ease-standard),
+  box-shadow var(--ui-duration-fast) var(--ui-ease-standard);
 
   &:hover {
     /* transform, not translate: the scroll-driven reveal owns `translate` with fill: both */
@@ -815,7 +815,7 @@ html[data-theme="light"] .home-hero .docs-text-gradient {
   text-decoration: none;
 
   span {
-    transition: translate var(--ui-transition-fast);
+    transition: translate var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   &:hover span {
@@ -964,7 +964,7 @@ html[data-theme="light"] .home-hero .docs-text-gradient {
   span:last-child {
     color: var(--ui-primary-text);
     font-size: var(--ui-text-xs);
-    transition: translate var(--ui-transition-fast);
+    transition: translate var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   &:hover span:last-child {

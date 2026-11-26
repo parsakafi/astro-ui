@@ -187,7 +187,7 @@ const circleStyle = [
           stroke-linecap="round"
           stroke-dasharray={CIRCUMFERENCE}
           style={isDeterminate
-            ? `stroke-dashoffset:${CIRCLE_OFFSET - percent};transition:stroke-dashoffset 0.3s ease-in-out`
+            ? `stroke-dashoffset:${CIRCLE_OFFSET - percent};transition:stroke-dashoffset var(--ui-duration-normal) var(--ui-ease-standard)`
             : `stroke-dashoffset:${CIRCLE_OFFSET - 40}`
           }
           aria-hidden="true"
@@ -231,7 +231,7 @@ const circleStyle = [
           <span
             class="aui-progress__fill"
             style={isDeterminate && color !== "dynamic"
-              ? `width:${percent}%;transition:width 0.3s ease-in-out`
+              ? `width:${percent}%;transition:width var(--ui-duration-normal) var(--ui-ease-standard)`
               : undefined}
             aria-hidden="true"
           />
@@ -316,7 +316,7 @@ const circleStyle = [
   .aui-progress--indeterminate.aui-progress--bar .aui-progress__fill {
     width: 40%;
     opacity: 0.8;
-    animation: aui-progress-indeterminate 1.4s ease-in-out infinite;
+    animation: aui-progress-indeterminate var(--ui-duration-cycle) ease-in-out infinite;
   }
 
   /* --- stripes (bar fill overlay) --- */
@@ -336,7 +336,7 @@ const circleStyle = [
   }
 
   .aui-progress--stripes-animated.aui-progress--bar .aui-progress__fill::after {
-    animation: aui-progress-stripes 1s linear infinite;
+    animation: aui-progress-stripes var(--ui-duration-cycle) linear infinite;
   }
 
   @keyframes aui-progress-stripes {
@@ -469,7 +469,7 @@ const circleStyle = [
   }
 
   .aui-progress--indeterminate.aui-progress--circle .aui-progress__fill {
-    animation: aui-progress-circle-indeterminate 1.4s ease-in-out infinite;
+    animation: aui-progress-circle-indeterminate var(--ui-duration-cycle) ease-in-out infinite;
   }
 
   .aui-progress--circle .aui-progress__value {
@@ -601,7 +601,7 @@ const circleStyle = [
       var(--ui-error),
       var(--ui-success) calc(progress(var(--aui-progress-percent, 0), 0, 100) * 100%)
     );
-    transition: width 0.3s ease-in-out;
+    transition: width var(--ui-duration-normal) var(--ui-ease-standard);
   }
 
   .aui-progress--determinate.aui-progress--color-dynamic.aui-progress--circle .aui-progress__fill {

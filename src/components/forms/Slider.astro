@@ -519,7 +519,7 @@ const dialDash = `${(dialFracB - dialFracA) * DIAL_C} ${DIAL_C}`;
     border: 2px solid var(--ui-background);
     border-radius: var(--ui-radius-full);
     box-shadow: var(--ui-shadow-sm);
-    transition: transform var(--ui-transition-fast);
+    transition: transform var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-slider__input::-webkit-slider-thumb:hover {
@@ -684,7 +684,7 @@ const dialDash = `${(dialFracB - dialFracA) * DIAL_C} ${DIAL_C}`;
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
-    transition: opacity var(--ui-transition-fast);
+    transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
     z-index: 1;
   }
 

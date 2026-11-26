@@ -604,8 +604,8 @@ const contentClasses = cn(
     border: 1px solid var(--ui-input);
     border-radius: var(--ui-radius-md);
     cursor: pointer;
-    transition: border-color var(--ui-transition-fast),
-    background-color var(--ui-transition-fast);
+    transition: border-color var(--ui-duration-fast) var(--ui-ease-standard),
+    background-color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-carousel__button:hover {
@@ -683,7 +683,7 @@ const contentClasses = cn(
     stroke: var(--ui-primary);
     stroke-width: 2;
     stroke-linecap: round;
-    transition: stroke-dashoffset 0.1s linear;
+    transition: stroke-dashoffset var(--ui-duration-fast) linear;
   }
 
   .aui-carousel__toggle-corner .aui-carousel__icon-pause,
@@ -747,8 +747,8 @@ const contentClasses = cn(
     border-radius: var(--ui-radius-full);
     corner-shape: var(--aui-corner-shape, round);
     cursor: pointer;
-    transition: background-color var(--ui-transition-fast),
-    transform var(--ui-transition-fast);
+    transition: background-color var(--ui-duration-fast) var(--ui-ease-standard),
+    transform var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-carousel__indicators :global(.aui-carousel__indicator:hover) {

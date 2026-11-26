@@ -145,8 +145,8 @@ const progressVar =
     background-color: var(--ui-card, var(--ui-background));
     border: 1px solid var(--ui-border);
     border-radius: var(--ui-radius-lg);
-    transition: background-color var(--ui-transition-fast),
-    border-color var(--ui-transition-fast);
+    transition: background-color var(--ui-duration-fast) var(--ui-ease-standard),
+    border-color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   /* State hooks — plain-attribute selectors so app CSS can target them too. */
@@ -159,7 +159,7 @@ const progressVar =
      flip the `state` prop to "done" (optionally setting `progress`) to stop. */
   .aui-attachment[data-state="uploading"] .aui-attachment__media,
   .aui-attachment[data-state="processing"] .aui-attachment__media {
-    animation: aui-attachment-pulse 1.6s ease-in-out infinite;
+    animation: aui-attachment-pulse var(--ui-duration-pulse) ease-in-out infinite;
   }
 
   .aui-attachment[data-state="uploading"] .aui-attachment__title,
@@ -175,7 +175,7 @@ const progressVar =
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    animation: aui-attachment-shimmer 1.6s linear infinite;
+    animation: aui-attachment-shimmer var(--ui-duration-cycle) linear infinite;
   }
 
   /* Progress track pinned to the card's bottom edge. Renders for uploading
@@ -210,13 +210,13 @@ const progressVar =
   .aui-attachment[data-state="uploading"]:not([data-progress])::after,
   .aui-attachment[data-state="processing"]:not([data-progress])::after {
     inline-size: 30%;
-    animation: aui-attachment-sweep 1.4s ease-in-out infinite;
+    animation: aui-attachment-sweep var(--ui-duration-cycle) ease-in-out infinite;
   }
 
   .aui-attachment[data-state="uploading"][data-progress]::after,
   .aui-attachment[data-state="processing"][data-progress]::after {
     inline-size: var(--aui-attachment-progress);
-    transition: inline-size var(--ui-transition-normal);
+    transition: inline-size var(--ui-duration-normal) var(--ui-ease-standard);
   }
 
   .aui-attachment[data-state="error"] {

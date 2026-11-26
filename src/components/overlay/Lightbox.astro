@@ -548,8 +548,8 @@ const classes = cn("aui-lightbox", className);
     border-radius: var(--ui-radius-full);
     cursor: pointer;
     transition:
-      background-color var(--ui-transition-fast),
-      color var(--ui-transition-fast);
+      background-color var(--ui-duration-fast) var(--ui-ease-standard),
+      color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-lightbox__close:hover {
@@ -617,8 +617,8 @@ const classes = cn("aui-lightbox", className);
     cursor: pointer;
     box-shadow: var(--ui-shadow-md);
     transition:
-      background-color var(--ui-transition-fast),
-      border-color var(--ui-transition-fast);
+      background-color var(--ui-duration-fast) var(--ui-ease-standard),
+      border-color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-lightbox__button:hover {
@@ -664,8 +664,8 @@ const classes = cn("aui-lightbox", className);
     corner-shape: var(--aui-corner-shape, round);
     cursor: pointer;
     transition:
-      background-color var(--ui-transition-fast),
-      transform var(--ui-transition-fast);
+      background-color var(--ui-duration-fast) var(--ui-ease-standard),
+      transform var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-lightbox__indicators :global(.aui-lightbox__indicator:hover) {

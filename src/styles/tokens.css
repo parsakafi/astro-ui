@@ -179,11 +179,39 @@
     0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 
   /* ---------- Motion ---------- */
-  --ui-transition-fast: 150ms ease;
-  --ui-transition-normal: 250ms ease;
-  --ui-transition-slow: 350ms ease;
+
+  /* The timing scale. Components compose a duration with an easing (for
+     example `transition: color var(--ui-duration-fast)
+     var(--ui-ease-standard)`); nothing hard-codes milliseconds, so a
+     theme can retime the whole UI from one place. */
+  --ui-duration-fast: 150ms; /* hover, press, focus colour changes */
+  --ui-duration-normal: 250ms; /* default transition */
+  --ui-duration-slow: 400ms; /* larger surfaces, layout shifts */
+  --ui-duration-slower: 650ms; /* entrances, long fades */
+  --ui-duration-spin: 750ms; /* continuous rotation (spinners) */
+  --ui-duration-pulse: 2s; /* ambient pulse (skeletons) */
+  --ui-duration-cycle: 1.4s; /* indeterminate loops (progress, shimmer) */
+  --ui-duration-drift: 3s; /* slow decorative rotation (avatar rings) */
+  --ui-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ui-ease-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ui-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ui-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ui-motion-distance-sm: 0.5rem;
+  --ui-motion-distance-md: 1rem;
+  --ui-motion-distance-lg: 1.5rem;
+  --ui-motion-stagger: 60ms;
   /* Delay before hover-triggered surfaces (HoverCard) open. */
-  --ui-transition-delay: 300ms;
+  --ui-motion-delay: 300ms;
+
+  /* Deprecated in 0.4.0, removed in 0.5.0. These combined timing
+     shorthands remain only so existing overrides keep working; they
+     resolve to the canonical pair above. Note `--ui-transition-slow`
+     moved from 350ms to the scale's 400ms and every alias now uses
+     --ui-ease-standard instead of the browser's `ease`. */
+  --ui-transition-fast: var(--ui-duration-fast) var(--ui-ease-standard);
+  --ui-transition-normal: var(--ui-duration-normal) var(--ui-ease-standard);
+  --ui-transition-slow: var(--ui-duration-slow) var(--ui-ease-standard);
+  --ui-transition-delay: var(--ui-motion-delay);
 
   /* ---------- Z-index ---------- */
   --ui-z-dropdown: 50;

@@ -182,7 +182,7 @@ const classes = cn("aui-collapsible", className);
     border: 1px solid var(--ui-input);
     border-radius: var(--ui-radius-md);
     cursor: pointer;
-    transition: background-color var(--ui-transition-fast);
+    transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-collapsible__trigger:hover:not(:disabled) {
@@ -202,7 +202,7 @@ const classes = cn("aui-collapsible", className);
   .aui-collapsible__chevron {
     flex-shrink: 0;
     color: var(--ui-muted-foreground);
-    transition: transform var(--ui-transition-normal);
+    transition: transform var(--ui-duration-normal) var(--ui-ease-standard);
   }
 
   .aui-collapsible[data-open] .aui-collapsible__chevron {

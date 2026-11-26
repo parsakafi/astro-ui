@@ -111,7 +111,7 @@ const classes = cn(
     text-align: start;
     border: 1px solid transparent;
     border-radius: var(--ui-radius-xl);
-    transition: background-color var(--ui-transition-fast), color var(--ui-transition-fast);
+    transition: background-color var(--ui-duration-fast) var(--ui-ease-standard), color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   /* --- variants (context selector: Bubble root) --- */
@@ -188,7 +188,7 @@ const classes = cn(
     border: none;
     border-radius: var(--ui-radius-full);
     cursor: pointer;
-    transition: background-color var(--ui-transition-fast);
+    transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-bubble__reactions button:hover {

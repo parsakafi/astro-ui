@@ -136,7 +136,7 @@ const dots = Array.from({ length: dotCount }, (_, i) => i);
     corner-shape: var(--aui-corner-shape, round);
     border: 2px solid var(--ui-border);
     border-top-color: currentColor;
-    animation: aui-spin 0.75s linear infinite;
+    animation: aui-spin var(--ui-duration-spin) linear infinite;
   }
 
   /* --- dots icon --- */
@@ -157,7 +157,7 @@ const dots = Array.from({ length: dotCount }, (_, i) => i);
     border-radius: var(--ui-radius-full);
     corner-shape: var(--aui-corner-shape, round);
     background-color: currentColor;
-    animation: aui-dots-bounce 1.4s ease-in-out infinite both;
+    animation: aui-dots-bounce var(--ui-duration-cycle) ease-in-out infinite both;
   }
 
   /* --- pulse icon --- */
@@ -172,7 +172,7 @@ const dots = Array.from({ length: dotCount }, (_, i) => i);
     border-top-color: transparent;
     border-right-color: transparent;
     border-bottom-color: transparent;
-    animation: aui-spin 0.8s linear infinite;
+    animation: aui-spin var(--ui-duration-spin) linear infinite;
   }
 
   /* --- spin icon --- */
@@ -183,7 +183,7 @@ const dots = Array.from({ length: dotCount }, (_, i) => i);
     height: 1em;
     border-radius: var(--ui-radius-sm);
     background-color: currentColor;
-    animation: aui-spin 0.7s linear infinite;
+    animation: aui-spin var(--ui-duration-spin) linear infinite;
     opacity: 0.85;
   }
 

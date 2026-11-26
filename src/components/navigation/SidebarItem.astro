@@ -110,8 +110,8 @@ const hasIcon = Astro.slots.has("icon");
     border: none;
     border-radius: var(--ui-radius-md);
     cursor: pointer;
-    transition: background-color var(--ui-transition-fast),
-      color var(--ui-transition-fast);
+    transition: background-color var(--ui-duration-fast) var(--ui-ease-standard),
+      color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-sidebar__item:hover:not(.aui-sidebar__item--disabled) {

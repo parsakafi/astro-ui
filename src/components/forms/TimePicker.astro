@@ -337,7 +337,7 @@ const classes = cn(
           currentIndex = ((index % total) + total) % total;
           const target = (total + currentIndex) * ITEM_H;
           if (animated) {
-            track.style.transition = "transform 0.2s cubic-bezier(0.25,0.46,0.45,0.94)";
+            track.style.transition = "transform var(--ui-duration-fast) var(--ui-ease-out)";
           } else {
             track.style.transition = "none";
           }
@@ -765,7 +765,7 @@ const classes = cn(
     border: var(--ui-border-width) solid var(--ui-input);
     border-radius: var(--ui-radius-md);
     cursor: pointer;
-    transition: border-color var(--ui-transition-fast);
+    transition: border-color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-timepicker--sm { padding: var(--ui-space-1) var(--ui-space-2); font-size: var(--ui-text-xs); }
@@ -845,7 +845,7 @@ const classes = cn(
     font-size: var(--ui-text-lg);
     font-variant-numeric: tabular-nums;
     color: var(--ui-muted-foreground);
-    transition: color 0.15s, font-size 0.15s;
+    transition: color var(--ui-duration-fast) var(--ui-ease-standard), font-size var(--ui-duration-fast) var(--ui-ease-standard);
     cursor: pointer;
   }
 
@@ -941,7 +941,7 @@ const classes = cn(
     border: none;
     border-radius: var(--ui-radius-md);
     cursor: pointer;
-    transition: background var(--ui-transition-fast), color var(--ui-transition-fast);
+    transition: background var(--ui-duration-fast) var(--ui-ease-standard), color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-tp-clock__display-part[aria-pressed="true"] {
@@ -973,7 +973,7 @@ const classes = cn(
     border: var(--ui-border-width) solid var(--ui-border);
     border-radius: var(--ui-radius-sm);
     cursor: pointer;
-    transition: background var(--ui-transition-fast), color var(--ui-transition-fast);
+    transition: background var(--ui-duration-fast) var(--ui-ease-standard), color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-tp-clock__period-btn.is-active {
@@ -999,7 +999,7 @@ const classes = cn(
   .aui-tp-clock__hand {
     stroke: var(--ui-primary);
     stroke-width: 2;
-    transition: x2 0.15s, y2 0.15s;
+    transition: x2 var(--ui-duration-fast) var(--ui-ease-standard), y2 var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-tp-clock__center {
@@ -1011,7 +1011,7 @@ const classes = cn(
     font-size: 13px;
     fill: var(--ui-muted-foreground);
     cursor: pointer;
-    transition: fill 0.1s;
+    transition: fill var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-tp-clock :global(.aui-tp-clock__num--inner) {

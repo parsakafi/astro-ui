@@ -91,8 +91,8 @@ const hasBottom = !!Astro.slots.has("bottom");
     background-color: var(--ui-background);
     border: 1px solid var(--ui-input);
     border-radius: var(--ui-control-radius);
-    transition: border-color var(--ui-transition-fast),
-    outline-color var(--ui-transition-fast);
+    transition: border-color var(--ui-duration-fast) var(--ui-ease-standard),
+    outline-color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   /* --- size (heights mirror Input) --- */

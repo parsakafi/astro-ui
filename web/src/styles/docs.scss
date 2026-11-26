@@ -36,7 +36,7 @@ $mega-close-grace: 300ms;
   }
 
   .docs-mega-chevron {
-    transition: transform var(--ui-transition-fast);
+    transition: transform var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .docs-mega-panel {
@@ -56,8 +56,8 @@ $mega-close-grace: 300ms;
        loss — crossing the trigger→panel gap — must not slam the panel
        shut before the pointer arrives. The open rule below resets the
        delays to 0 so opening stays instant. */
-    transition: opacity var(--ui-transition-fast) $mega-close-grace,
-    translate var(--ui-transition-fast) $mega-close-grace,
+    transition: opacity var(--ui-duration-fast) var(--ui-ease-standard) $mega-close-grace,
+    translate var(--ui-duration-fast) var(--ui-ease-standard) $mega-close-grace,
     visibility 0s $mega-close-grace,
     pointer-events 0s $mega-close-grace;
 
@@ -127,7 +127,7 @@ $mega-close-grace: 300ms;
     padding: var(--ui-space-2) var(--ui-space-3);
     border-radius: var(--ui-radius-md);
     text-decoration: none;
-    transition: background-color var(--ui-transition-fast);
+    transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
 
     &:hover,
     &:focus-visible {
@@ -139,7 +139,7 @@ $mega-close-grace: 300ms;
     flex: none;
     margin-block-start: 2px; /* optical alignment with the sm title line */
     color: var(--ui-muted-foreground);
-    transition: color var(--ui-transition-fast);
+    transition: color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .docs-mega-link:hover .docs-mega-icon,
@@ -182,7 +182,7 @@ $mega-close-grace: 300ms;
       align-self: center;
       margin-inline-start: auto;
       color: var(--ui-foreground);
-      transition: translate var(--ui-transition-fast);
+      transition: translate var(--ui-duration-fast) var(--ui-ease-standard);
     }
 
     &:hover .docs-mega-arrow,
@@ -362,8 +362,8 @@ $docs-anchor-offset: 7.5rem;
     color: var(--ui-muted-foreground);
     text-decoration: none;
     border-radius: var(--ui-radius-md);
-    transition: color var(--ui-transition-fast),
-    background-color var(--ui-transition-fast);
+    transition: color var(--ui-duration-fast) var(--ui-ease-standard),
+    background-color var(--ui-duration-fast) var(--ui-ease-standard);
 
     &:hover,
     &:focus-visible,
@@ -429,7 +429,7 @@ $docs-anchor-offset: 7.5rem;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-full);
   cursor: pointer;
-  transition: background-color var(--ui-transition-fast);
+  transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
 
   &:hover {
     background-color: var(--ui-muted);
@@ -531,8 +531,8 @@ $docs-anchor-offset: 7.5rem;
   color: var(--ui-muted-foreground);
   text-decoration: none;
   border-radius: var(--ui-radius-sm);
-  transition: color var(--ui-transition-fast),
-  background-color var(--ui-transition-fast);
+  transition: color var(--ui-duration-fast) var(--ui-ease-standard),
+  background-color var(--ui-duration-fast) var(--ui-ease-standard);
 
   &:hover,
   &:focus-visible {
@@ -566,7 +566,7 @@ $docs-anchor-offset: 7.5rem;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
   appearance: none;
-  transition: border-color var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard);
 
   &::placeholder {
     color: var(--ui-muted-foreground);
@@ -889,9 +889,9 @@ $docs-anchor-offset: 7.5rem;
   text-decoration: none;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-lg);
-  transition: border-color var(--ui-transition-fast),
-  box-shadow var(--ui-transition-fast),
-  translate var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard),
+  box-shadow var(--ui-duration-fast) var(--ui-ease-standard),
+  translate var(--ui-duration-fast) var(--ui-ease-standard);
 
   &-top {
     display: flex;
@@ -937,7 +937,7 @@ $docs-anchor-offset: 7.5rem;
 
   &-cta {
     color: var(--ui-primary-text);
-    transition: translate var(--ui-transition-fast);
+    transition: translate var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   &:hover &-cta {
@@ -1799,9 +1799,9 @@ $docs-anchor-offset: 7.5rem;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-lg);
   text-decoration: none;
-  transition: border-color var(--ui-transition-fast),
-  translate var(--ui-transition-fast),
-  box-shadow var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard),
+  translate var(--ui-duration-fast) var(--ui-ease-standard),
+  box-shadow var(--ui-duration-fast) var(--ui-ease-standard);
 
   &:hover {
     border-color: var(--ui-primary-text);
@@ -2104,7 +2104,7 @@ $docs-anchor-offset: 7.5rem;
     font-size: var(--ui-text-sm);
     color: var(--ui-foreground);
     text-decoration: none;
-    transition: background-color var(--ui-transition-fast), border-color var(--ui-transition-fast);
+    transition: background-color var(--ui-duration-fast) var(--ui-ease-standard), border-color var(--ui-duration-fast) var(--ui-ease-standard);
 
     &:hover {
       background: var(--ui-muted);
@@ -2166,7 +2166,7 @@ $docs-anchor-offset: 7.5rem;
   text-decoration: none;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
-  transition: border-color var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard);
 
   &:hover {
     border-color: color-mix(in srgb, var(--ui-primary) 45%, var(--ui-border));
@@ -2230,7 +2230,7 @@ $docs-anchor-offset: 7.5rem;
     text-decoration: none;
     border: 1px solid var(--ui-border);
     border-radius: var(--ui-radius-full);
-    transition: color var(--ui-transition-fast), border-color var(--ui-transition-fast);
+    transition: color var(--ui-duration-fast) var(--ui-ease-standard), border-color var(--ui-duration-fast) var(--ui-ease-standard);
 
     &:hover {
       color: var(--ui-foreground);
@@ -2658,9 +2658,9 @@ $docs-anchor-offset: 7.5rem;
   text-decoration: none;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-lg);
-  transition: border-color var(--ui-transition-fast),
-  box-shadow var(--ui-transition-fast),
-  translate var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard),
+  box-shadow var(--ui-duration-fast) var(--ui-ease-standard),
+  translate var(--ui-duration-fast) var(--ui-ease-standard);
 
   /* Hover style shared with .docs-comp-card (defined there). */
 
@@ -2866,7 +2866,7 @@ $docs-anchor-offset: 7.5rem;
   }
 
   .docs-sidebar-toggle-chevron {
-    transition: rotate var(--ui-transition-fast);
+    transition: rotate var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .docs-sidebar-details[open] .docs-sidebar-toggle-chevron {
@@ -3145,7 +3145,7 @@ $docs-anchor-offset: 7.5rem;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
   cursor: pointer;
-  transition: border-color var(--ui-transition-fast), color var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard), color var(--ui-duration-fast) var(--ui-ease-standard);
 
   &:hover {
     color: var(--ui-foreground);
@@ -3308,7 +3308,7 @@ html[data-kbd="mac"] .docs-search-kbd-pc {
   padding: var(--ui-space-2);
   border-radius: var(--ui-radius-md);
   text-decoration: none;
-  transition: background-color var(--ui-transition-fast);
+  transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
 
   &:hover,
   &.is-active {
@@ -3366,7 +3366,7 @@ html[data-kbd="mac"] .docs-search-kbd-pc {
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-xl);
   background: var(--ui-background);
-  transition: border-color var(--ui-transition-fast), box-shadow var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard), box-shadow var(--ui-duration-fast) var(--ui-ease-standard);
 
   &:hover {
     border-color: var(--ui-input);
@@ -3455,7 +3455,7 @@ html[data-kbd="mac"] .docs-search-kbd-pc {
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-lg);
   text-decoration: none;
-  transition: border-color var(--ui-transition-fast), background-color var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard), background-color var(--ui-duration-fast) var(--ui-ease-standard);
 
   &:hover {
     border-color: var(--ui-input);
@@ -3496,7 +3496,7 @@ html[data-kbd="mac"] .docs-search-kbd-pc {
     text-decoration: none;
     border: 1px solid var(--ui-border);
     border-radius: var(--ui-radius-sm);
-    transition: border-color var(--ui-transition-fast), color var(--ui-transition-fast), background-color var(--ui-transition-fast);
+    transition: border-color var(--ui-duration-fast) var(--ui-ease-standard), color var(--ui-duration-fast) var(--ui-ease-standard), background-color var(--ui-duration-fast) var(--ui-ease-standard);
 
     &:hover {
       color: var(--ui-primary-text);

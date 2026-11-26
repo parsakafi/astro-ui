@@ -31,7 +31,7 @@
   font: inherit;
 }
 .docs-nav-links .docs-mega .docs-mega-chevron {
-  transition: transform var(--ui-transition-fast);
+  transition: transform var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-nav-links .docs-mega .docs-mega-panel {
   position: absolute;
@@ -50,7 +50,7 @@
      loss — crossing the trigger→panel gap — must not slam the panel
      shut before the pointer arrives. The open rule below resets the
      delays to 0 so opening stays instant. */
-  transition: opacity var(--ui-transition-fast) 300ms, translate var(--ui-transition-fast) 300ms, visibility 0s 300ms, pointer-events 0s 300ms;
+  transition: opacity var(--ui-duration-fast) var(--ui-ease-standard) 300ms, translate var(--ui-duration-fast) var(--ui-ease-standard) 300ms, visibility 0s 300ms, pointer-events 0s 300ms;
 }
 .docs-nav-links .docs-mega .docs-mega-panel .docs-mega-grid {
   display: grid;
@@ -114,7 +114,7 @@
   padding: var(--ui-space-2) var(--ui-space-3);
   border-radius: var(--ui-radius-md);
   text-decoration: none;
-  transition: background-color var(--ui-transition-fast);
+  transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-mega-list .docs-mega-link:hover, .docs-mega-list .docs-mega-link:focus-visible {
   background: var(--ui-muted);
@@ -123,7 +123,7 @@
   flex: none;
   margin-block-start: 2px; /* optical alignment with the sm title line */
   color: var(--ui-muted-foreground);
-  transition: color var(--ui-transition-fast);
+  transition: color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-mega-list .docs-mega-link:hover .docs-mega-icon,
 .docs-mega-list .docs-mega-link:focus-visible .docs-mega-icon {
@@ -154,7 +154,7 @@
   align-self: center;
   margin-inline-start: auto;
   color: var(--ui-foreground);
-  transition: translate var(--ui-transition-fast);
+  transition: translate var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-mega-list .docs-mega-link--featured:hover .docs-mega-arrow, .docs-mega-list .docs-mega-link--featured:focus-visible .docs-mega-arrow {
   translate: 3px 0; /* RTL-safe: translate is direction-agnostic */
@@ -312,7 +312,7 @@
   color: var(--ui-muted-foreground);
   text-decoration: none;
   border-radius: var(--ui-radius-md);
-  transition: color var(--ui-transition-fast), background-color var(--ui-transition-fast);
+  transition: color var(--ui-duration-fast) var(--ui-ease-standard), background-color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-nav-link:hover, .docs-nav-link:focus-visible, .docs-nav-link.is-active {
   color: var(--ui-foreground);
@@ -372,7 +372,7 @@
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-full);
   cursor: pointer;
-  transition: background-color var(--ui-transition-fast);
+  transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-theme-btn:hover {
   background-color: var(--ui-muted);
@@ -468,7 +468,7 @@
   color: var(--ui-muted-foreground);
   text-decoration: none;
   border-radius: var(--ui-radius-sm);
-  transition: color var(--ui-transition-fast), background-color var(--ui-transition-fast);
+  transition: color var(--ui-duration-fast) var(--ui-ease-standard), background-color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-side-link:hover, .docs-side-link:focus-visible {
   color: var(--ui-foreground);
@@ -498,7 +498,7 @@
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
   appearance: none;
-  transition: border-color var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-search-input::placeholder {
   color: var(--ui-muted-foreground);
@@ -782,7 +782,7 @@
   text-decoration: none;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-lg);
-  transition: border-color var(--ui-transition-fast), box-shadow var(--ui-transition-fast), translate var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard), box-shadow var(--ui-duration-fast) var(--ui-ease-standard), translate var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-comp-card-top {
   display: flex;
@@ -822,7 +822,7 @@
 }
 .docs-comp-card-cta {
   color: var(--ui-primary-text);
-  transition: translate var(--ui-transition-fast);
+  transition: translate var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-comp-card:hover .docs-comp-card-cta {
   translate: 2px 0;
@@ -1659,7 +1659,7 @@
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-lg);
   text-decoration: none;
-  transition: border-color var(--ui-transition-fast), translate var(--ui-transition-fast), box-shadow var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard), translate var(--ui-duration-fast) var(--ui-ease-standard), box-shadow var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-block-teaser:hover {
   border-color: var(--ui-primary-text);
@@ -1923,7 +1923,7 @@
   font-size: var(--ui-text-sm);
   color: var(--ui-foreground);
   text-decoration: none;
-  transition: background-color var(--ui-transition-fast), border-color var(--ui-transition-fast);
+  transition: background-color var(--ui-duration-fast) var(--ui-ease-standard), border-color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-filter-bar .docs-filter-chip:hover {
   background: var(--ui-muted);
@@ -1981,7 +1981,7 @@
   text-decoration: none;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
-  transition: border-color var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-cat-link:hover {
   border-color: color-mix(in srgb, var(--ui-primary) 45%, var(--ui-border));
@@ -2038,7 +2038,7 @@
   text-decoration: none;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-full);
-  transition: color var(--ui-transition-fast), border-color var(--ui-transition-fast);
+  transition: color var(--ui-duration-fast) var(--ui-ease-standard), border-color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-demos-nav a:hover {
   color: var(--ui-foreground);
@@ -2442,7 +2442,7 @@
   text-decoration: none;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-lg);
-  transition: border-color var(--ui-transition-fast), box-shadow var(--ui-transition-fast), translate var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard), box-shadow var(--ui-duration-fast) var(--ui-ease-standard), translate var(--ui-duration-fast) var(--ui-ease-standard);
   /* Hover style shared with .docs-comp-card (defined there). */
 }
 .docs-cat-card .docs-cat-head h3 {
@@ -2623,7 +2623,7 @@
     color: var(--ui-muted-foreground);
   }
   .docs-sidebar-toggle-chevron {
-    transition: rotate var(--ui-transition-fast);
+    transition: rotate var(--ui-duration-fast) var(--ui-ease-standard);
   }
   .docs-sidebar-details[open] .docs-sidebar-toggle-chevron {
     rotate: 180deg;
@@ -2864,7 +2864,7 @@
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
   cursor: pointer;
-  transition: border-color var(--ui-transition-fast), color var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard), color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-search-btn:hover {
   color: var(--ui-foreground);
@@ -3017,7 +3017,7 @@ html[data-kbd=mac] .docs-search-kbd-pc {
   padding: var(--ui-space-2);
   border-radius: var(--ui-radius-md);
   text-decoration: none;
-  transition: background-color var(--ui-transition-fast);
+  transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-search-item:hover, .docs-search-item.is-active {
   background: var(--ui-muted);
@@ -3067,7 +3067,7 @@ html[data-kbd=mac] .docs-search-kbd-pc {
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-xl);
   background: var(--ui-background);
-  transition: border-color var(--ui-transition-fast), box-shadow var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard), box-shadow var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-block-cat-card:hover {
   border-color: var(--ui-input);
@@ -3148,7 +3148,7 @@ html[data-kbd=mac] .docs-search-kbd-pc {
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-lg);
   text-decoration: none;
-  transition: border-color var(--ui-transition-fast), background-color var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard), background-color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-block-related-card:hover {
   border-color: var(--ui-input);
@@ -3184,7 +3184,7 @@ html[data-kbd=mac] .docs-search-kbd-pc {
   text-decoration: none;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-sm);
-  transition: border-color var(--ui-transition-fast), color var(--ui-transition-fast), background-color var(--ui-transition-fast);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard), color var(--ui-duration-fast) var(--ui-ease-standard), background-color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .docs-block-recipe .docs-block-recipe-link:hover {
   color: var(--ui-primary-text);

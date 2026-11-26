@@ -126,7 +126,7 @@ const classes = cn(
     border-radius: var(--ui-radius-full);
     /* Circular control: keep the theme's squircle out of the geometry. */
     corner-shape: var(--aui-corner-shape, round);
-    transition: border-color var(--ui-transition-fast);
+    transition: border-color var(--ui-duration-fast) var(--ui-ease-standard);
     margin-top: 1px;
   }
 
@@ -197,8 +197,8 @@ const classes = cn(
     background-color: var(--ui-primary);
     opacity: 0;
     transform: scale(0.5);
-    transition: opacity var(--ui-transition-fast),
-    transform var(--ui-transition-fast);
+    transition: opacity var(--ui-duration-fast) var(--ui-ease-standard),
+    transform var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-radio--xs .aui-radio__dot {

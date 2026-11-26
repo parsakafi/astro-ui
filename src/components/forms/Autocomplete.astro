@@ -439,8 +439,8 @@ const classes = cn(
     background-color: var(--ui-background);
     border: 1px solid var(--ui-input);
     border-radius: var(--ui-radius-md);
-    transition: border-color var(--ui-transition-fast),
-    box-shadow var(--ui-transition-fast);
+    transition: border-color var(--ui-duration-fast) var(--ui-ease-standard),
+    box-shadow var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-autocomplete__input::placeholder {
@@ -558,7 +558,7 @@ const classes = cn(
     flex: none;
     color: var(--ui-muted-foreground);
     pointer-events: none;
-    transition: transform var(--ui-transition-fast);
+    transition: transform var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-autocomplete__input[aria-expanded="true"] ~ .aui-autocomplete__chevron {

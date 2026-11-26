@@ -31,7 +31,10 @@ const REQUIRED_TOKENS = [
   "--ui-shadow-md",
   "--ui-shadow-lg",
   "--ui-shadow-xl",
-  "--ui-transition-fast",
+  "--ui-duration-fast",
+  "--ui-duration-normal",
+  "--ui-duration-slow",
+  "--ui-ease-standard",
   "--ui-z-dialog",
   "--ui-focus-ring-width",
 ];

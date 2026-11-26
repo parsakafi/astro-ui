@@ -416,7 +416,7 @@ const inlineStyle = [
 
   .aui-avatar--grayscale-hover:hover > :global(.aui-avatar__img) {
     filter: grayscale(0);
-    transition: filter var(--ui-transition-normal);
+    transition: filter var(--ui-duration-normal) var(--ui-ease-standard);
   }
 
   /* --- loading veil --- */
@@ -448,7 +448,7 @@ const inlineStyle = [
     block-size: var(--aui-avatar-spinner, 1em);
     min-inline-size: 10px;
     min-block-size: 10px;
-    animation: aui-avatar-spin 0.8s linear infinite;
+    animation: aui-avatar-spin var(--ui-duration-spin) linear infinite;
   }
 
   @keyframes aui-avatar-spin {
@@ -512,7 +512,7 @@ const inlineStyle = [
     background: conic-gradient(from 0deg, var(--ui-primary), var(--ui-accent), var(--ui-success), var(--ui-primary));
     mask: radial-gradient(farthest-side, transparent calc(100% - var(--ui-space-2)), black calc(100% - var(--ui-space-2) + 1px));
     -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ui-space-2)), black calc(100% - var(--ui-space-2) + 1px));
-    animation: aui-avatar-ring-spin 3s linear infinite;
+    animation: aui-avatar-ring-spin var(--ui-duration-drift) linear infinite;
   }
 
   .aui-avatar-gradient-ring > :global(.aui-avatar__img),
@@ -532,7 +532,7 @@ const inlineStyle = [
     inset: -3px;
     border-radius: inherit;
     background: conic-gradient(from 0deg, var(--ui-success), var(--ui-warning), var(--ui-error), var(--ui-success));
-    animation: aui-avatar-ring-spin 2s linear infinite;
+    animation: aui-avatar-ring-spin var(--ui-duration-drift) linear infinite;
     z-index: -1;
   }
 

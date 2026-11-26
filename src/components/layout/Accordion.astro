@@ -161,7 +161,7 @@ const classes = cn(
     font-weight: var(--ui-font-medium);
     cursor: pointer;
     list-style: none;
-    transition: background-color var(--ui-transition-fast);
+    transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-accordion__summary::-webkit-details-marker {
@@ -226,7 +226,7 @@ const classes = cn(
   .aui-accordion__chevron {
     flex-shrink: 0;
     color: var(--ui-muted-foreground);
-    transition: transform var(--ui-transition-normal);
+    transition: transform var(--ui-duration-normal) var(--ui-ease-standard);
   }
 
   .aui-accordion__item[open] .aui-accordion__chevron {
@@ -257,8 +257,8 @@ const classes = cn(
     .aui-accordion__item::details-content {
       block-size: 0;
       overflow: clip;
-      transition: block-size var(--ui-transition-normal),
-      content-visibility var(--ui-transition-normal) allow-discrete;
+      transition: block-size var(--ui-duration-normal) var(--ui-ease-standard),
+      content-visibility var(--ui-duration-normal) var(--ui-ease-standard) allow-discrete;
     }
 
     .aui-accordion__item[open]::details-content {
