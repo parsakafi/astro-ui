@@ -114,6 +114,21 @@ const {demoIds, codeHtml} = Astro.props as {demoIds: string[]; codeHtml: Map<str
             </DemoTabs>
           </div>
         )}
+        {id === "motion" && (
+          <div class="docs-demo-block" id={`demo-button-${id}`}>
+            <h3 class="docs-demo-title">Motion effects</h3>
+            <DemoTabs id="dm-button-motion">
+              <Fragment slot="preview">
+                <Button effect="shine">Shine</Button>
+                <Button variant="outline" effect="press">Press</Button>
+                <Button variant="soft" effect="glow">Glow</Button>
+              </Fragment>
+              <Fragment slot="code">
+                <Fragment set:html={codeHtml.get("motion")} />
+              </Fragment>
+            </DemoTabs>
+          </div>
+        )}
         {id === "shape-shadow" && (
           <div class="docs-demo-block" id={`demo-button-${id}`}>
             <h3 class="docs-demo-title">Shape &amp; shadow</h3>

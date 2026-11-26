@@ -75,6 +75,13 @@ export interface Props {
   shape?: "rounded" | "square" | "circle" | "pill";
   /** Box shadow: none, or sm/md/lg tokens. */
   shadow?: "none" | "sm" | "md" | "lg";
+  /**
+   * Motion accent for pointer and keyboard feedback.
+   * - `shine`: a light band sweeps across the surface on hover/focus.
+   * - `press`: a spring scale-down while the button is active.
+   * - `glow`: a soft ring-colored halo on hover/focus.
+   */
+  effect?: "none" | "shine" | "press" | "glow";
   /** When true, the button fits its content width instead of being inline-flex. */
   fitContent?: boolean;
   /** Inline styles forwarded to the control (icon sizing, token overrides). */
@@ -116,6 +123,7 @@ const {
   target,
   shape = "rounded",
   shadow = "none",
+  effect = "none",
   fitContent = false,
   style,
   loadingPosition = "start",
@@ -148,6 +156,7 @@ const classes = cn(
   `aui-btn--${size}`,
   `aui-btn--shape-${shape}`,
   `aui-btn--shadow-${shadow}`,
+  `aui-btn--effect-${effect}`,
   fitContent && "aui-btn--fit-content",
   loading && "aui-btn--loading",
   invalid && "aui-btn--invalid",
@@ -251,9 +260,9 @@ const isCenterLoading = loading && loadingPosition === "center";
     cursor: pointer;
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color var(--ui-transition-fast),
-    color var(--ui-transition-fast),
-    border-color var(--ui-transition-fast);
+    transition: background-color var(--ui-duration-fast) var(--ui-ease-standard),
+    color var(--ui-duration-fast) var(--ui-ease-standard),
+    border-color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-btn:focus-visible {
@@ -930,6 +939,115 @@ const isCenterLoading = loading && loadingPosition === "center";
     cursor: wait;
   }
 
+  /* --- motion effects (effect prop) --- */
+
+  /* `shine` — a band of light crosses the surface on hover/focus. The
+     overlay draws with currentColor, so it reads on solid, soft, ghost
+     and outline variants without a component-level color token. */
+  .aui-btn--effect-shine {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .aui-btn--effect-shine::after {
+    content: "";
+    position: absolute;
+    inset-block: -50%;
+    inset-inline-start: 0;
+    inline-size: 35%;
+    background-image: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in srgb, currentColor 26%, transparent),
+      transparent
+    );
+    rotate: 16deg;
+    translate: -200% 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .aui-btn--effect-shine:hover::after,
+  .aui-btn--effect-shine:focus-visible::after {
+    animation: aui-btn-shine var(--ui-duration-slower) var(--ui-ease-out);
+  }
+
+  /* `press` — a spring scale-down while the button is held. */
+  .aui-btn--effect-press {
+    transition:
+      background-color var(--ui-duration-fast) var(--ui-ease-standard),
+      color var(--ui-duration-fast) var(--ui-ease-standard),
+      border-color var(--ui-duration-fast) var(--ui-ease-standard),
+      scale var(--ui-duration-fast) var(--ui-ease-out);
+  }
+
+  .aui-btn--effect-press:active {
+    scale: 0.97;
+  }
+
+  /* `glow` — a soft ring halo outside the button. Painted on a
+     pseudo-element so it never overrides the `shadow` prop. */
+  .aui-btn--effect-glow {
+    position: relative;
+  }
+
+  .aui-btn--effect-glow::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+    box-shadow: 0 0 0 0 transparent;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--ui-duration-normal) var(--ui-ease-out),
+      box-shadow var(--ui-duration-normal) var(--ui-ease-out);
+  }
+
+  .aui-btn--effect-glow:hover::before,
+  .aui-btn--effect-glow:focus-visible::before {
+    opacity: 1;
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--ui-ring) 28%, transparent),
+      0 0 18px 2px color-mix(in srgb, var(--ui-ring) 35%, transparent);
+  }
+
+  @keyframes aui-btn-shine {
+    0% {
+      opacity: 0;
+      translate: -200% 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      translate: 420% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aui-btn--effect-shine:hover::after,
+    .aui-btn--effect-shine:focus-visible::after {
+      animation: none;
+    }
+
+    .aui-btn--effect-press {
+      transition:
+        background-color var(--ui-duration-fast) var(--ui-ease-standard),
+        color var(--ui-duration-fast) var(--ui-ease-standard),
+        border-color var(--ui-duration-fast) var(--ui-ease-standard);
+    }
+
+    .aui-btn--effect-press:active {
+      scale: none;
+    }
+
+    .aui-btn--effect-glow::before {
+      transition: none;
+    }
+  }
+
   /* --- spinner --- */
 
   .aui-btn__spinner {
@@ -942,7 +1060,7 @@ const isCenterLoading = loading && loadingPosition === "center";
     corner-shape: var(--aui-corner-shape, round);
     border: 2px solid currentColor;
     border-top-color: transparent;
-    animation: aui-spin 0.75s linear infinite;
+    animation: aui-spin var(--ui-duration-spin) linear infinite;
   }
 
   .aui-btn__spinner--dots {
@@ -960,11 +1078,11 @@ const isCenterLoading = loading && loadingPosition === "center";
     height: 0.28em;
     border-radius: var(--ui-radius-full);
     background-color: currentColor;
-    animation: aui-dots-bounce 1.4s ease-in-out infinite both;
+    animation: aui-dots-bounce var(--ui-duration-cycle) ease-in-out infinite both;
   }
 
   .aui-btn__spinner--dots::after {
-    animation-delay: -0.33s;
+    animation-delay: calc(var(--ui-duration-cycle) / -4);
   }
 
   .aui-btn__spinner--pulse {
@@ -974,13 +1092,13 @@ const isCenterLoading = loading && loadingPosition === "center";
     border-top-color: transparent;
     border-right-color: transparent;
     border-bottom-color: transparent;
-    animation: aui-spin 0.8s linear infinite;
+    animation: aui-spin var(--ui-duration-spin) linear infinite;
   }
 
   .aui-btn__spinner--spin {
     border-radius: var(--ui-radius-sm);
     background-color: currentColor;
-    animation: aui-spin 0.7s linear infinite;
+    animation: aui-spin var(--ui-duration-spin) linear infinite;
     opacity: 0.85;
   }
 

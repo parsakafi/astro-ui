@@ -19,6 +19,7 @@ features:
   - "Anchor mode via href — links keep rel/target support"
   - "Native form participation: form, formAction, formMethod='dialog'…"
   - "shape (rounded/square/circle/pill) and shadow (sm/md/lg) controls"
+  - "Motion effects: shine sweep, spring press, ring glow (effect)"
   - "leading / trailing icon slots"
   - "TypeScript-typed, zero JS, token-themed"
 a11y:
@@ -34,7 +35,7 @@ usage: |-
   <Button variant="outline" href="/docs">Read docs</Button>
   <Button color="success">Approve</Button>
   <Button loading loadingIcon="dots">Saving…</Button>
-demoIds: ["basic", "variant", "color", "size", "loading", "invalid", "shape-shadow"]
+demoIds: ["basic", "variant", "color", "size", "loading", "invalid", "motion", "shape-shadow"]
 props:
   - name: "variant"
     type: "\"primary\" | \"secondary\" | \"outline\" | \"ghost\" | \"error\" | \"link\" | \"solid\" | \"dashed\" | \"soft\" | \"plain\" | \"pure\""
@@ -88,6 +89,10 @@ props:
     type: "\"none\" | \"sm\" | \"md\" | \"lg\""
     def: "\"none\""
     description: "Box-shadow token."
+  - name: "effect"
+    type: "\"none\" | \"shine\" | \"press\" | \"glow\""
+    def: "\"none\""
+    description: "Motion accent: light sweep on hover/focus, spring press, or a soft ring halo."
   - name: "fitContent"
     type: "boolean"
     def: "false"

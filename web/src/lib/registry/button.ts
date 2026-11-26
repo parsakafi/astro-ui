@@ -21,6 +21,7 @@ export const button: ComponentMeta = {
         "Anchor mode via href — links keep rel/target support",
         "Native form participation: form, formAction, formMethod='dialog'…",
         "shape (rounded/square/circle/pill) and shadow (sm/md/lg) controls",
+        "Motion effects: shine sweep, spring press, ring glow (effect)",
         "leading / trailing icon slots",
         "TypeScript-typed, zero JS, token-themed",
     ],
@@ -87,6 +88,13 @@ export const button: ComponentMeta = {
 <Button variant="ghost" invalid>Invalid ghost</Button>`,
         },
         {
+            id: "motion",
+            title: "Motion effects",
+            code: `<Button effect="shine">Shine</Button>
+<Button variant="outline" effect="press">Press</Button>
+<Button variant="soft" effect="glow">Glow</Button>`,
+        },
+        {
             id: "shape-shadow",
             title: "Shape & shadow",
             code: `<Button variant="outline" shape="rounded">Round</Button>
@@ -119,6 +127,7 @@ export const button: ComponentMeta = {
         t("loadingIcon", `"ring" | "dots" | "pulse" | "spin"`, `"ring"`, "Spinner visual style."),
         t("shape", `"rounded" | "square" | "circle" | "pill"`, `"rounded"`, "Corner shape."),
         t("shadow", `"none" | "sm" | "md" | "lg"`, `"none"`, "Box-shadow token."),
+        t("effect", `"none" | "shine" | "press" | "glow"`, `"none"`, "Motion accent: light sweep on hover/focus, spring press, or a soft ring halo."),
         t("fitContent", "boolean", "false", "Fit content width instead of inline-flex."),
         t("name / value", "string", "—", "Native form participation, buttons only."),
         t("form / formAction / formMethod / …", "string", "—", "Form override attributes, buttons only."),

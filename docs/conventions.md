@@ -22,6 +22,7 @@ Single source of truth for naming. Enforced partly by
 | Disabled  | `disabled`                      | boolean (never `isDisabled`)                |
 | Loading   | `loading`                       | boolean + `aria-busy`                       |
 | Invalid   | `invalid`                       | boolean → visual state + `aria-invalid` where the role supports it |
+| Motion    | `effect`                        | per-component union (`shine \| press \| glow`); timing comes from `--ui-duration-*` + `--ui-ease-*`, animation is CSS and must honor `prefers-reduced-motion` |
 | Override  | `class`                         | merged last via `cn()`, never discarded     |
 | Identity  | `id`                            | forwarded as-is                             |
 | Label     | `ariaLabel` / `ariaDescribedby` | camelCase mirrors of aria attrs; a native `aria-label` wins when both are set |
