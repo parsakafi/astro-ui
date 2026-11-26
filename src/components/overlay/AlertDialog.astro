@@ -185,4 +185,52 @@ const classes = cn("aui-alert-dialog", `aui-alert-dialog--${size}`, className);
   .aui-alert-dialog__footer > :global(div) {
     display: contents;
   }
+
+  /* --- enter & exit motion ---
+
+     Same platform pattern as Dialog: display/overlay go discrete so the
+     fade can finish before the dialog leaves the top layer, and
+     @starting-style supplies the first frame. No motion under reduced
+     motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .aui-alert-dialog {
+      opacity: 1;
+      translate: 0 0;
+      transition:
+        opacity var(--ui-duration-normal) var(--ui-ease-out),
+        translate var(--ui-duration-normal) var(--ui-ease-out),
+        display var(--ui-duration-normal) allow-discrete,
+        overlay var(--ui-duration-normal) allow-discrete;
+    }
+
+    .aui-alert-dialog:not([open]) {
+      opacity: 0;
+      translate: 0 var(--ui-motion-distance-md);
+    }
+
+    @starting-style {
+      .aui-alert-dialog[open] {
+        opacity: 0;
+        translate: 0 var(--ui-motion-distance-md);
+      }
+    }
+
+    .aui-alert-dialog::backdrop {
+      opacity: 0;
+      transition:
+        opacity var(--ui-duration-normal) var(--ui-ease-out),
+        display var(--ui-duration-normal) allow-discrete,
+        overlay var(--ui-duration-normal) allow-discrete;
+    }
+
+    .aui-alert-dialog[open]::backdrop {
+      opacity: 1;
+    }
+
+    @starting-style {
+      .aui-alert-dialog[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
 </style>

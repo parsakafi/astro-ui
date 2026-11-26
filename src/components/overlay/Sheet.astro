@@ -166,14 +166,12 @@ const classes = cn(
     border-start-end-radius: var(--ui-radius-lg);
     border-end-end-radius: var(--ui-radius-lg);
     border-inline-end-width: 1px;
-    animation: aui-sheet-in-left var(--ui-transition-normal);
   }
 
   .aui-sheet--right .aui-sheet__panel {
     inset-inline-end: 0;
     border-start-start-radius: var(--ui-radius-lg);
     border-end-start-radius: var(--ui-radius-lg);
-    animation: aui-sheet-in-right var(--ui-transition-normal);
   }
 
   .aui-sheet--top .aui-sheet__panel,
@@ -186,14 +184,12 @@ const classes = cn(
     top: 0;
     border-end-start-radius: var(--ui-radius-lg);
     border-end-end-radius: var(--ui-radius-lg);
-    animation: aui-sheet-in-top var(--ui-transition-normal);
   }
 
   .aui-sheet--bottom .aui-sheet__panel {
     bottom: 0;
     border-start-start-radius: var(--ui-radius-lg);
     border-start-end-radius: var(--ui-radius-lg);
-    animation: aui-sheet-in-bottom var(--ui-transition-normal);
   }
 
   /* --- sizes --- */
@@ -241,29 +237,6 @@ const classes = cn(
     height: min(85vh, 32rem);
   }
 
-  @keyframes aui-sheet-in-left {
-    from {
-      transform: translateX(-100%);
-    }
-  }
-
-  @keyframes aui-sheet-in-right {
-    from {
-      transform: translateX(100%);
-    }
-  }
-
-  @keyframes aui-sheet-in-top {
-    from {
-      transform: translateY(-100%);
-    }
-  }
-
-  @keyframes aui-sheet-in-bottom {
-    from {
-      transform: translateY(100%);
-    }
-  }
 
   /* --- chrome --- */
 
@@ -325,9 +298,74 @@ const classes = cn(
     overflow: auto;
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  /* --- enter & exit motion ---
+
+     The panel slides on `translate`, keyed off the dialog's [open] state;
+     display/overlay are discrete so the slide can finish before the
+     dialog leaves the top layer. @starting-style supplies the first
+     frame. Reduced motion jumps straight to the resting state. */
+  @media (prefers-reduced-motion: no-preference) {
+    .aui-sheet {
+      transition:
+        display var(--ui-duration-normal) allow-discrete,
+        overlay var(--ui-duration-normal) allow-discrete;
+    }
+
     .aui-sheet__panel {
-      animation: none;
+      translate: 0 0;
+      transition: translate var(--ui-duration-normal) var(--ui-ease-out);
+    }
+
+    .aui-sheet--left:not([open]) .aui-sheet__panel {
+      translate: -100% 0;
+    }
+
+    .aui-sheet--right:not([open]) .aui-sheet__panel {
+      translate: 100% 0;
+    }
+
+    .aui-sheet--top:not([open]) .aui-sheet__panel {
+      translate: 0 -100%;
+    }
+
+    .aui-sheet--bottom:not([open]) .aui-sheet__panel {
+      translate: 0 100%;
+    }
+
+    @starting-style {
+      .aui-sheet--left[open] .aui-sheet__panel {
+        translate: -100% 0;
+      }
+
+      .aui-sheet--right[open] .aui-sheet__panel {
+        translate: 100% 0;
+      }
+
+      .aui-sheet--top[open] .aui-sheet__panel {
+        translate: 0 -100%;
+      }
+
+      .aui-sheet--bottom[open] .aui-sheet__panel {
+        translate: 0 100%;
+      }
+    }
+
+    .aui-sheet::backdrop {
+      opacity: 0;
+      transition:
+        opacity var(--ui-duration-normal) var(--ui-ease-out),
+        display var(--ui-duration-normal) allow-discrete,
+        overlay var(--ui-duration-normal) allow-discrete;
+    }
+
+    .aui-sheet[open]::backdrop {
+      opacity: 1;
+    }
+
+    @starting-style {
+      .aui-sheet[open]::backdrop {
+        opacity: 0;
+      }
     }
   }
 </style>

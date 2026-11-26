@@ -155,7 +155,7 @@ const classes = cn("aui-popover", `aui-popover--${placement}`, className);
     border-radius: var(--ui-radius-md);
     padding: var(--ui-space-2) var(--ui-space-3);
     cursor: pointer;
-    transition: background-color var(--ui-transition-fast);
+    transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-popover__trigger:hover:not(:disabled) {
@@ -215,5 +215,35 @@ const classes = cn("aui-popover", `aui-popover--${placement}`, className);
 
   .aui-popover__panel > :global(*:last-child) {
     margin-bottom: 0;
+  }
+
+  /* --- enter & exit motion ---
+
+     The panel is toggled with the `hidden` attribute, so display has to
+     be discrete for the fade/scale to play on the way out;
+     @starting-style supplies the first frame on open. Reduced motion
+     skips the transition and shows the final state. */
+  @media (prefers-reduced-motion: no-preference) {
+    .aui-popover__panel {
+      opacity: 1;
+      scale: 1;
+      transition:
+        opacity var(--ui-duration-fast) var(--ui-ease-out),
+        scale var(--ui-duration-fast) var(--ui-ease-out),
+        display var(--ui-duration-fast) allow-discrete;
+    }
+
+    .aui-popover__panel[hidden] {
+      display: none;
+      opacity: 0;
+      scale: 0.97;
+    }
+
+    @starting-style {
+      .aui-popover__panel:not([hidden]) {
+        opacity: 0;
+        scale: 0.97;
+      }
+    }
   }
 </style>

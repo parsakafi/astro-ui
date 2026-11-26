@@ -18,6 +18,7 @@ export const dialog: ComponentMeta = {
         "Zero-JS close via method=\"dialog\" forms",
         "6 sizes, 8 variants",
         "Built-in close button (showClose)",
+        "Token-driven enter/exit: panel fades + lifts, backdrop cross-fades",
         "Backdrop-dismiss recipe in the docs",
     ],
     a11y: [
@@ -26,6 +27,24 @@ export const dialog: ComponentMeta = {
         "Decorative icons `aria-hidden`",
     ],
     demos: [
+        {
+            id: "motion",
+            title: "Enter & exit motion",
+            code: `<Button id="open">Open with motion</Button>
+<Dialog id="motion">
+  <h2 slot="title">Enter & exit</h2>
+  <p slot="description">Fades and lifts in, fades back out.</p>
+  <p>The panel and backdrop transition; display and overlay are discrete
+    so the exit can finish.</p>
+  <div slot="footer">
+<form method="dialog"><Button type="submit" variant="ghost">Close</Button></form>
+  </div>
+</Dialog>
+<script>
+  document.getElementById("open")?.addEventListener("click", () =>
+document.getElementById("motion")?.showModal());
+</script>`,
+        },
         {
             id: "basic",
             title: "Basic modal",
@@ -66,6 +85,10 @@ document.getElementById("prefs")?.showModal());
         {
             q: "Can clicking the backdrop close it?",
             a: "Yes — recipe: dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }).",
+        },
+        {
+            q: "Does it animate open and closed?",
+            a: "Yes. The dialog and its backdrop fade on `--ui-duration-normal` with `--ui-ease-out`; `@starting-style` supplies the opening frame and `transition-behavior: allow-discrete` keeps `display`/`overlay` alive long enough for the exit. Override the duration tokens to retime it, and `prefers-reduced-motion: reduce` skips the transitions entirely.",
         },
     ],
     since: "0.1.0",

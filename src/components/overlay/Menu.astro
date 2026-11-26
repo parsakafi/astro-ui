@@ -268,8 +268,8 @@ const triggerClasses = cn(
     border: 1px solid var(--ui-input);
     border-radius: var(--ui-radius-md);
     cursor: pointer;
-    transition: background-color var(--ui-transition-fast),
-      border-color var(--ui-transition-fast);
+    transition: background-color var(--ui-duration-fast) var(--ui-ease-standard),
+      border-color var(--ui-duration-fast) var(--ui-ease-standard);
   }
 
   .aui-menu__trigger--bare {
@@ -352,6 +352,35 @@ const triggerClasses = cn(
   .aui-menu__panel[data-flip="end"] {
     inset-inline-end: 0;
     inset-inline-start: auto;
+  }
+
+  /* --- enter & exit motion ---
+
+     Panel display is discrete, so the fade/scale survives the `hidden`
+     toggle on close; @starting-style gives the first frame on open.
+     Reduced motion skips the transition and shows the final state. */
+  @media (prefers-reduced-motion: no-preference) {
+    .aui-menu__panel {
+      opacity: 1;
+      scale: 1;
+      transition:
+        opacity var(--ui-duration-fast) var(--ui-ease-out),
+        scale var(--ui-duration-fast) var(--ui-ease-out),
+        display var(--ui-duration-fast) allow-discrete;
+    }
+
+    .aui-menu__panel[hidden] {
+      display: none;
+      opacity: 0;
+      scale: 0.97;
+    }
+
+    @starting-style {
+      .aui-menu__panel:not([hidden]) {
+        opacity: 0;
+        scale: 0.97;
+      }
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

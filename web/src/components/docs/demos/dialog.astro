@@ -11,6 +11,39 @@ const {demoIds, codeHtml} = Astro.props as {demoIds: string[]; codeHtml: Map<str
 <div>
     {demoIds.map((id) => (
       <Fragment>
+        {id === "motion" && (
+          <div class="docs-demo-block" id={`demo-dialog-${id}`}>
+            <h3 class="docs-demo-title">Enter &amp; exit motion</h3>
+            <DemoTabs id="dm-dialog-motion">
+              <Fragment slot="preview">
+                <Button id="dm-dialog-motion-open">Open with motion</Button>
+                <Dialog id="dm-dialog-motion-dlg">
+                  <h2 slot="title">Enter &amp; exit</h2>
+                  <p slot="description">Fades and lifts in, fades back out.</p>
+                  <p>
+                    The panel transitions on <code>--ui-duration-normal</code> with
+                    <code>--ui-ease-out</code>; <code>display</code> and
+                    <code>overlay</code> are discrete so the exit can finish.
+                  </p>
+                  <div slot="footer">
+                    <form method="dialog">
+                      <Button type="submit" value="close" variant="ghost">Close</Button>
+                    </form>
+                  </div>
+                </Dialog>
+                <script is:inline>
+                  document.getElementById("dm-dialog-motion-open")?.addEventListener("click", () => {
+                    const dlg = document.getElementById("dm-dialog-motion-dlg");
+                    if (dlg instanceof HTMLDialogElement) dlg.showModal();
+                  });
+                </script>
+              </Fragment>
+              <Fragment slot="code">
+                <Fragment set:html={codeHtml.get("motion")} />
+              </Fragment>
+            </DemoTabs>
+          </div>
+        )}
         {id === "basic" && (
           <div class="docs-demo-block" id={`demo-dialog-${id}`}>
             <h3 class="docs-demo-title">Basic modal</h3>
