@@ -1,0 +1,233 @@
+---
+/**
+ * Reveal — zero-JS entrance animation wrapper.
+ *
+ * Animates content in: fade, slide, zoom or blur, timed with the motion
+ * tokens. `trigger="load"` is a one-shot entrance. `trigger="view"` swaps
+ * the document timeline for a CSS scroll-driven one
+ * (`animation-timeline: view()`) where the browser supports it — that is
+ * scroll-linked, not one-shot: progress follows the element as it enters
+ * the viewport, so it can rest mid-fade and it reverses when you scroll back. Where scroll-driven
+ * animations are unsupported it falls back to the on-load reveal, so
+ * content always shows.
+ *
+ * Only opacity and transforms move — the content is in the DOM and the
+ * accessibility tree from the first byte, and screenshots/print keep it.
+ * Users with `prefers-reduced-motion: reduce` get the final state at once.
+ *
+ * JavaScript required: No
+ */
+import { cn } from "../../utils/cn";
+
+export interface Props {
+  /**
+   * Animation style.
+   * - `fade`: opacity only.
+   * - `fade-up` / `fade-down` / `fade-left` / `fade-right`: slide + fade.
+   * - `zoom`: scales up from 94%.
+   * - `blur`: comes into focus.
+   */
+  animation?:
+    | "fade"
+    | "fade-up"
+    | "fade-down"
+    | "fade-left"
+    | "fade-right"
+    | "zoom"
+    | "blur";
+  /** Travel distance for the slide animations. */
+  distance?: "sm" | "md" | "lg";
+  /** Duration token, or a number in milliseconds. */
+  duration?: "fast" | "normal" | "slow" | "slower" | number;
+  /** Delay in milliseconds before the animation starts (stagger a list with it). Applies to the load trigger. */
+  delay?: number;
+  /**
+   * When the animation plays.
+   * - `load`: a one-shot entrance as soon as the element renders (default).
+   * - `view`: scroll-linked — progress follows the element through the
+   *   viewport, so it rests mid-fade and reverses on scroll back; it is not
+   *   a one-shot trigger. Browsers without scroll-driven animations fall
+   *   back to the on-load reveal.
+   */
+  trigger?: "load" | "view";
+  /** Wrapper element. Pick the one that does not add invalid nesting. */
+  as?: "div" | "span" | "section" | "li" | "figure";
+  /** Merged last via cn(). */
+  class?: string;
+  id?: string;
+}
+
+const {
+  animation = "fade-up",
+  distance = "md",
+  duration = "normal",
+  delay = 0,
+  trigger = "load",
+  as: Tag = "div",
+  class: className,
+  id,
+  ...rest
+} = Astro.props;
+
+const durations: Record<string, string> = {
+  fast: "var(--ui-duration-fast)",
+  normal: "var(--ui-duration-normal)",
+  slow: "var(--ui-duration-slow)",
+  slower: "var(--ui-duration-slower)",
+};
+
+const durationValue =
+  typeof duration === "number"
+    ? `${duration}ms`
+    : (durations[duration] ?? durations.normal);
+
+const style = [
+  `--aui-reveal-duration:${durationValue}`,
+  delay > 0 ? `--aui-reveal-delay:${delay}ms` : null,
+]
+  .filter(Boolean)
+  .join(";");
+
+const classes = cn(
+  "aui-reveal",
+  `aui-reveal--${animation}`,
+  `aui-reveal--distance-${distance}`,
+  trigger === "view" && "aui-reveal--view",
+  className,
+);
+---
+
+<Tag id={id} class={classes} style={style} {...rest}>
+  <slot/>
+</Tag>
+
+<style>
+  .aui-reveal {
+    --aui-reveal-distance: var(--ui-motion-distance-md);
+    --aui-reveal-duration: var(--ui-duration-normal);
+    --aui-reveal-delay: 0ms;
+    animation-duration: var(--aui-reveal-duration);
+    animation-delay: var(--aui-reveal-delay);
+    animation-timing-function: var(--ui-ease-emphasized);
+    animation-fill-mode: both;
+  }
+
+  /* A span is inline by default, and transforms do not apply to inline
+     non-replaced boxes; inline-block keeps `as="span"` animatable. */
+  span.aui-reveal {
+    display: inline-block;
+  }
+
+  /* --- distance --- */
+
+  .aui-reveal--distance-sm {
+    --aui-reveal-distance: var(--ui-motion-distance-sm);
+  }
+
+  .aui-reveal--distance-md {
+    --aui-reveal-distance: var(--ui-motion-distance-md);
+  }
+
+  .aui-reveal--distance-lg {
+    --aui-reveal-distance: var(--ui-motion-distance-lg);
+  }
+
+  /* --- animation name --- */
+
+  .aui-reveal--fade {
+    animation-name: aui-reveal-fade;
+  }
+
+  .aui-reveal--fade-up {
+    animation-name: aui-reveal-fade-up;
+  }
+
+  .aui-reveal--fade-down {
+    animation-name: aui-reveal-fade-down;
+  }
+
+  .aui-reveal--fade-left {
+    animation-name: aui-reveal-fade-left;
+  }
+
+  .aui-reveal--fade-right {
+    animation-name: aui-reveal-fade-right;
+  }
+
+  .aui-reveal--zoom {
+    animation-name: aui-reveal-zoom;
+  }
+
+  .aui-reveal--blur {
+    animation-name: aui-reveal-blur;
+  }
+
+  /* --- scroll-driven trigger --- */
+
+  /* Progressive enhancement: with a view timeline the animation is tied
+     to the element's entry instead of page load. Where the property is
+     unsupported the animation keeps the document timeline, so the
+     content reveals immediately rather than staying hidden. */
+  .aui-reveal--view {
+    animation-timeline: view();
+    animation-range: entry 0% cover 40%;
+  }
+
+  /* --- keyframes --- */
+
+  /* `translate` / `scale` on purpose: they compose with a consumer's
+     own `transform` instead of overwriting it. */
+  @keyframes aui-reveal-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes aui-reveal-fade-up {
+    from {
+      opacity: 0;
+      translate: 0 var(--aui-reveal-distance);
+    }
+  }
+
+  @keyframes aui-reveal-fade-down {
+    from {
+      opacity: 0;
+      translate: 0 calc(-1 * var(--aui-reveal-distance));
+    }
+  }
+
+  @keyframes aui-reveal-fade-left {
+    from {
+      opacity: 0;
+      translate: var(--aui-reveal-distance) 0;
+    }
+  }
+
+  @keyframes aui-reveal-fade-right {
+    from {
+      opacity: 0;
+      translate: calc(-1 * var(--aui-reveal-distance)) 0;
+    }
+  }
+
+  @keyframes aui-reveal-zoom {
+    from {
+      opacity: 0;
+      scale: 0.94;
+    }
+  }
+
+  @keyframes aui-reveal-blur {
+    from {
+      opacity: 0;
+      filter: blur(0.5rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aui-reveal {
+      animation: none;
+    }
+  }
+</style>

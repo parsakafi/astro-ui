@@ -55,6 +55,7 @@
     "./menu-group": "./src/components/overlay/MenuGroup.astro",
     "./menu-separator": "./src/components/overlay/MenuSeparator.astro",
     "./rating": "./src/components/forms/Rating.astro",
+    "./reveal": "./src/components/layout/Reveal.astro",
     "./scroll-area": "./src/components/layout/ScrollArea.astro",
     "./slider": "./src/components/forms/Slider.astro",
     "./sheet": "./src/components/overlay/Sheet.astro",

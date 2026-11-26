@@ -31,7 +31,7 @@
   text-decoration: none;
   padding: var(--ui-space-1) var(--ui-space-2);
   border-radius: var(--ui-radius-md);
-  transition: color var(--ui-transition-fast), background-color var(--ui-transition-fast);
+  transition: color var(--ui-duration-fast) var(--ui-ease-standard), background-color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .demo-nav a:not(.demo-brand):hover, .demo-nav a:not(.demo-brand):focus-visible {
   color: var(--ui-foreground);
@@ -59,7 +59,7 @@
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-full);
   cursor: pointer;
-  transition: background-color var(--ui-transition-fast);
+  transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 .demo-theme-btn:hover {
   background-color: var(--ui-muted);
@@ -170,6 +170,16 @@
   gap: var(--ui-space-3);
   inline-size: 100%;
   min-width: 0;
+}
+
+/* Reveal on-scroll demo: give each card its own scroll band so the
+   view-timeline progress actually advances between cards. With the cards
+   packed into one viewport they all reached full opacity after ~400px of
+   scrolling, so the section's "keep scrolling" note did not match. */
+.demo-stack--scroll-reveal > .aui-reveal {
+  min-block-size: 60vh;
+  display: grid;
+  align-content: center;
 }
 
 .demo-field {

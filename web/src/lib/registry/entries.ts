@@ -2,6 +2,7 @@ export {button} from "./button";
 export {buttonGroup} from "./button-group";
 export {badge} from "./badge";
 export {card} from "./card";
+export {reveal} from "./reveal";
 export {avatar} from "./avatar";
 export {alert} from "./alert";
 export {spinner} from "./spinner";

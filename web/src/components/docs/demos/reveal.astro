@@ -1,0 +1,138 @@
+---
+import DemoTabs from "../DemoTabs.astro";
+import {
+  Button,
+  Card,
+  Reveal,
+} from "@parsakafi/astro-ui";
+
+const {demoIds, codeHtml} = Astro.props as {demoIds: string[]; codeHtml: Map<string, string>};
+---
+
+<div>
+    {demoIds.map((id) => (
+      <Fragment>
+        {id === "basic" && (
+          <div class="docs-demo-block" id={`demo-reveal-${id}`}>
+            <h3 class="docs-demo-title">Basic</h3>
+            <DemoTabs id="dm-reveal-basic">
+              <Fragment slot="preview">
+                <div data-reveal-scope>
+                  <Reveal animation="fade-up">
+                    <Card>
+                      <p>Any block can reveal — cards, headings, whole sections.</p>
+                    </Card>
+                  </Reveal>
+                  <div class="demo-row" style="margin-block-start: var(--ui-space-3)">
+                    <Button variant="outline" size="sm" data-reveal-replay>
+                      Replay entrance
+                    </Button>
+                  </div>
+                  <p class="docs-demo-note">
+                    trigger="load" plays once when the page loads, so it has
+                    already finished by the time you scroll here — Replay runs it
+                    again.
+                  </p>
+                </div>
+              </Fragment>
+              <Fragment slot="code">
+                <Fragment set:html={codeHtml.get("basic")} />
+              </Fragment>
+            </DemoTabs>
+          </div>
+        )}
+        {id === "directions" && (
+          <div class="docs-demo-block" id={`demo-reveal-${id}`}>
+            <h3 class="docs-demo-title">Directions &amp; stagger</h3>
+            <DemoTabs id="dm-reveal-directions">
+              <Fragment slot="preview">
+                <div data-reveal-scope>
+                  <div class="demo-stack">
+                    <Reveal animation="fade-left" distance="sm">
+                      <Card size="sm"><p>From the right.</p></Card>
+                    </Reveal>
+                    <Reveal animation="fade-right" distance="sm" delay={80}>
+                      <Card size="sm"><p>From the left, 80ms later.</p></Card>
+                    </Reveal>
+                    <Reveal animation="zoom" delay={160}>
+                      <Card size="sm"><p>Zoom, 160ms later.</p></Card>
+                    </Reveal>
+                    <Reveal animation="blur" delay={240}>
+                      <Card size="sm"><p>Blur, 240ms later.</p></Card>
+                    </Reveal>
+                  </div>
+                  <div class="demo-row" style="margin-block-start: var(--ui-space-3)">
+                    <Button variant="outline" size="sm" data-reveal-replay>
+                      Replay all four
+                    </Button>
+                  </div>
+                  <p class="docs-demo-note">
+                    Replay restarts the stagger too, delays included. Scroll
+                    back up and the entrances do not run again on their own.
+                  </p>
+                </div>
+              </Fragment>
+              <Fragment slot="code">
+                <Fragment set:html={codeHtml.get("directions")} />
+              </Fragment>
+            </DemoTabs>
+          </div>
+        )}
+        {id === "on-scroll" && (
+          <div class="docs-demo-block" id={`demo-reveal-${id}`}>
+            <h3 class="docs-demo-title">On scroll</h3>
+            <DemoTabs id="dm-reveal-on-scroll">
+              <Fragment slot="preview">
+                <div class="demo-stack">
+                  <p class="docs-demo-note">
+                    Scroll this page: trigger="view" is scroll-linked — each
+                    card's fade is tied to how far it has entered the viewport,
+                    so it rests mid-fade and reverses when you scroll back.
+                    Keep scrolling: the cards lower down are still entering.
+                    There is nothing to replay. Without scroll-driven animation
+                    support it plays on load instead.
+                  </p>
+                  <div
+                    class="demo-stack demo-stack--scroll-reveal"
+                    style="gap: 4rem"
+                  >
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                      <Reveal trigger="view" animation="fade-up" distance="lg">
+                        <Card
+                          size="sm"
+                          title={`Step ${n}`}
+                          description="Fades in as it enters the viewport."
+                        />
+                      </Reveal>
+                    ))}
+                  </div>
+                </div>
+              </Fragment>
+              <Fragment slot="code">
+                <Fragment set:html={codeHtml.get("on-scroll")} />
+              </Fragment>
+            </DemoTabs>
+          </div>
+        )}
+      </Fragment>
+    ))}
+  </div>
+
+<script>
+  // Load-triggered entrances have finished by the time a reader scrolls to
+  // the demo, so give them a way to run it again. CSS animations restart
+  // with cancel() + play(); the delay (stagger) is re-applied from CSS.
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest("[data-reveal-replay]");
+    const scope = button?.closest("[data-reveal-scope]");
+    if (!scope) return;
+    for (const el of scope.querySelectorAll<HTMLElement>(".aui-reveal")) {
+      for (const animation of el.getAnimations({subtree: true})) {
+        animation.cancel();
+        animation.play();
+      }
+    }
+  });
+</script>

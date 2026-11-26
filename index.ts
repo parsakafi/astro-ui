@@ -68,6 +68,7 @@ export { default as Accordion } from "./src/components/layout/Accordion.astro";
 export { default as AspectRatio } from "./src/components/layout/AspectRatio.astro";
 export { default as Card } from "./src/components/layout/Card.astro";
 export { default as Collapsible } from "./src/components/layout/Collapsible.astro";
+export { default as Reveal } from "./src/components/layout/Reveal.astro";
 export { default as ScrollArea } from "./src/components/layout/ScrollArea.astro";
 export { default as Separator } from "./src/components/layout/Separator.astro";
 export { default as StickySurface } from "./src/components/layout/StickySurface.astro";
