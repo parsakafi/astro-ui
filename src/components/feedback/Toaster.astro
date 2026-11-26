@@ -146,10 +146,11 @@
           stack.container.setAttribute('data-collapsed', 'true');
         }
         applyPeek(stack);
-        // Only the container with active toasts is visible — the six
-        // containers share the same screen position, so showing more
-        // than one would let toasts bleed into the wrong corner.
-        if (count > 0) {
+        // Only the container with toasts is visible — the six containers
+        // share the same screen position, so showing more than one would
+        // let toasts bleed into the wrong corner. Exiting toasts count
+        // here: hiding the container would cancel their transition.
+        if (stack.list.querySelectorAll('.aui-toast').length > 0) {
           stack.container.setAttribute('data-active', 'true');
         } else {
           stack.container.removeAttribute('data-active');
@@ -259,41 +260,38 @@
     }
 
     function enter(el: HTMLElement): void {
-      if (reducedMotion) {
-        el.removeAttribute('data-exit');
-        el.setAttribute('data-entered', 'true');
-        return;
-      }
-      el.style.opacity = '0';
+      el.removeAttribute('data-exit');
       el.setAttribute('data-mounted', 'true');
-      el.setAttribute('data-exit', 'false');
-      requestAnimationFrame(function () {
-        if (!el.isConnected) return;
-        el.setAttribute('data-mounted', 'true');
-      });
-      // Release the enter animation (and its fill) so collapsed-peek
-      // transforms can take over, then recompute the stack layout.
-      setTimeout(function () {
-        if (!el.isConnected) return;
-        el.style.opacity = '';
-        el.setAttribute('data-entered', 'true');
+      if (reducedMotion) return;
+      // toast.css supplies the entry frame with @starting-style; the
+      // transition starts on insertion. Re-measure the stack after it.
+      var onEnd = function (event: TransitionEvent) {
+        if (event.propertyName !== 'opacity') return;
+        el.removeEventListener('transitionend', onEnd);
         refreshStacks();
-      }, TOAST_ENTER_MS);
+      };
+      el.addEventListener('transitionend', onEnd);
+      requestAnimationFrame(refreshStacks);
     }
 
     function exit(el: HTMLElement): void {
-      if (reducedMotion) {
+      var done = function () {
         if (el.parentNode) el.parentNode.removeChild(el);
+        refreshStacks();
+      };
+      if (reducedMotion) {
+        done();
         return;
       }
       el.setAttribute('data-exit', 'true');
-      el.removeAttribute('data-mounted');
-      el.addEventListener('animationend', function () {
-        if (el.parentNode) el.parentNode.removeChild(el);
-      }, {once: true});
-      setTimeout(function () {
-        if (el.parentNode) el.parentNode.removeChild(el);
-      }, 500);
+      var onEnd = function (event: TransitionEvent) {
+        if (event.propertyName !== 'opacity') return;
+        el.removeEventListener('transitionend', onEnd);
+        done();
+      };
+      el.addEventListener('transitionend', onEnd);
+      // Safety net for a transition that never fires (detached/flattened).
+      setTimeout(done, 500);
     }
 
     function scheduleTimer(t: Toast, el: HTMLElement): void {
@@ -336,7 +334,6 @@
 
     var mounted = new Map<number | string, HTMLElement>();
     var timerMap = new Map<number | string, ReturnType<typeof setTimeout>>();
-    var TOAST_ENTER_MS = 240; // keep in sync with $toast-enter-duration
 
     function render(toasts: Toast[]): void {
       var activeIds = new Set<number | string>();
