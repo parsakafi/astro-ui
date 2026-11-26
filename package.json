@@ -66,6 +66,7 @@
     "./tag": "./src/components/data-display/Tag.astro",
     "./lightbox": "./src/components/overlay/Lightbox.astro",
     "./lightbox-item": "./src/components/overlay/LightboxItem.astro",
+    "./marquee": "./src/components/data-display/Marquee.astro",
     "./tooltip": "./src/components/overlay/Tooltip.astro",
     "./button": "./src/components/general/Button.astro",
     "./carousel": "./src/components/general/Carousel.astro",

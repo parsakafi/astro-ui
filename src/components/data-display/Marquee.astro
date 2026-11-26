@@ -1,0 +1,421 @@
+---
+/**
+ * Marquee — zero-JS infinite ticker.
+ *
+ * Repeats its slotted content and loops it with a CSS animation — for
+ * logo strips, tag rows, announcements. No JavaScript, no measurement:
+ * the strip fills its line, the track holds `copies` identical groups
+ * (two by default) and translates by exactly one group, so the loop is
+ * seamless as long as one group is at least as wide as the strip. Raise
+ * `copies` when the content is narrower — otherwise the loop runs out
+ * and leaves a blank band at the end of each cycle.
+ *
+ * Every copy after the first is `aria-hidden` and `inert`: screen readers
+ * read the content once, and it is out of the tab order, so links and
+ * buttons in the slot are focusable exactly once. Give the strip an
+ * `ariaLabel` when it is meaningful content, and leave it out for
+ * decoration. Content is still cloned, so ids inside the slot appear
+ * `copies` times in the DOM.
+ *
+ * Vertical strips are height-bounded by `height` (10rem by default):
+ * without a bound the strip would grow to both copies and read as a
+ * doubled list. Pass `height="100%"` to fill a sized parent.
+ *
+ * Interactive content moves with the strip. WCAG 2.2.2 asks for a pause
+ * mechanism when content moves on its own for more than five seconds, so
+ * the strip ships a visible pause switch by default. It is a real
+ * checkbox with no JavaScript behind it: checking it sets
+ * `animation-play-state: paused` through `:has()`, and it works with a
+ * pointer, touch or the keyboard. `pauseOnHover` is a convenience on top,
+ * not the compliance path. Pass `pauseControl={false}` only when another
+ * visible control owns the pause, or the strip is decorative and short.
+ *
+ * JavaScript required: No
+ */
+import { resolveAriaLabel } from "../../utils/a11y";
+import { cn } from "../../utils/cn";
+
+export interface Props {
+  /**
+   * Travel direction. Physical on purpose: `left` and `right` do not
+   * mirror in RTL, so a logo strip reads the same in both.
+   */
+  direction?: "left" | "right" | "up" | "down";
+  /** Seconds for one full loop. Higher is slower. */
+  speed?: number;
+  /** Space between the repeated items. */
+  gap?: "sm" | "md" | "lg";
+  /** Pause the loop while the pointer is over the strip or focus is inside it. */
+  pauseOnHover?: boolean;
+  /**
+   * Render the zero-JS pause switch (default). It is the WCAG 2.2.2
+   * control for auto-moving content; opt out only when another visible
+   * control pauses the strip.
+   */
+  pauseControl?: boolean;
+  /** Accessible name for the pause switch. */
+  pauseLabel?: string;
+  /** Soften both edges with a mask. */
+  fade?: boolean;
+  /**
+   * Height of the vertical strip (any CSS length). Defaults to `10rem`;
+   * ignored for horizontal directions. A vertical strip must be shorter
+   * than one copy, or both copies show at once and it reads as a doubled
+   * list — pass `height` or raise `copies`.
+   */
+  height?: string;
+  /**
+   * Copies of the slot to render (2–8). The track shifts by one copy per
+   * loop, so one copy should be at least as wide as the strip; raise this
+   * when the content is narrower, or a blank band appears at the end of
+   * each cycle.
+   */
+  copies?: number;
+  /** Accessible name for the strip; omit when the content is decorative. */
+  ariaLabel?: string;
+  /** Merged last via cn(). */
+  class?: string;
+  id?: string;
+}
+
+const {
+  direction = "left",
+  speed = 30,
+  gap = "md",
+  pauseOnHover = false,
+  pauseControl = true,
+  pauseLabel = "Pause animation",
+  fade = false,
+  height,
+  copies: copiesProp = 2,
+  ariaLabel,
+  class: className,
+  id,
+  ...rest
+} = Astro.props;
+
+const isVertical = direction === "up" || direction === "down";
+const resolvedAriaLabel = resolveAriaLabel(Astro.props, ariaLabel);
+
+// Render once, emit `copies` times — the copies are the seam of the loop.
+const content = await Astro.slots.render("default");
+const seconds = Number.isFinite(speed) && speed > 0 ? speed : 30;
+const copies = Number.isFinite(copiesProp)
+  ? Math.min(8, Math.max(2, Math.floor(copiesProp)))
+  : 2;
+const groupIndexes = Array.from({ length: copies }, (_, i) => i);
+// One copy is 1/copies of the track, so that is the whole loop distance.
+const shift = -(100 / copies);
+
+const classes = cn(
+  "aui-marquee",
+  `aui-marquee--${direction}`,
+  `aui-marquee--gap-${gap}`,
+  isVertical && "aui-marquee--vertical",
+  pauseOnHover && "aui-marquee--pause",
+  fade && "aui-marquee--fade",
+  className,
+);
+
+const style = [
+  `--aui-marquee-duration:${seconds}s`,
+  `--aui-marquee-shift:${shift}%`,
+  isVertical ? `--aui-marquee-height:${height ?? "10rem"}` : null,
+]
+  .filter(Boolean)
+  .join(";");
+---
+
+<div
+  id={id}
+  class={classes}
+  style={style}
+  role={resolvedAriaLabel ? "group" : undefined}
+  aria-label={resolvedAriaLabel}
+  {...rest}
+>
+  {
+    pauseControl && (
+      <label class="aui-marquee__pause">
+        <input
+          type="checkbox"
+          class="aui-marquee__pause-input"
+          aria-label={pauseLabel}
+        />
+        <span class="aui-marquee__pause-icon" aria-hidden="true"/>
+      </label>
+    )
+  }
+  <div class="aui-marquee__viewport">
+    <div class="aui-marquee__track">
+      {groupIndexes.map((i) => (
+        <div
+          class="aui-marquee__group"
+          aria-hidden={i > 0 ? "true" : undefined}
+          inert={i > 0 ? true : undefined}
+        >
+          <Fragment set:html={content}/>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .aui-marquee {
+    --aui-marquee-gap: var(--ui-space-4);
+    --aui-marquee-duration: 30s;
+    --aui-marquee-fade: 8%;
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    /* Fill the line even when the parent is a flex/grid container, which
+       would otherwise shrink the strip to its content width. */
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  /* The viewport carries the edge-fade mask so the pause switch (its
+     sibling) is never dimmed by it. */
+  .aui-marquee__viewport {
+    display: flex;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .aui-marquee--vertical .aui-marquee__viewport {
+    flex-direction: column;
+    block-size: 100%;
+  }
+
+  /* --- gap --- */
+
+  .aui-marquee--gap-sm {
+    --aui-marquee-gap: var(--ui-space-2);
+  }
+
+  .aui-marquee--gap-md {
+    --aui-marquee-gap: var(--ui-space-4);
+  }
+
+  .aui-marquee--gap-lg {
+    --aui-marquee-gap: var(--ui-space-6);
+  }
+
+  /* --- track --- */
+
+  /* `copies` identical groups, each carrying the gap on its trailing
+     edge, so one group is exactly 1/copies of the track — the loop
+     distance, written to --aui-marquee-shift. */
+  .aui-marquee__track {
+    display: flex;
+    flex: none;
+    inline-size: max-content;
+    animation-duration: var(--aui-marquee-duration);
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .aui-marquee__group {
+    display: flex;
+    align-items: center;
+    gap: var(--aui-marquee-gap);
+    padding-inline-end: var(--aui-marquee-gap);
+  }
+
+  /* --- direction --- */
+
+  .aui-marquee--left .aui-marquee__track {
+    animation-name: aui-marquee-left;
+  }
+
+  .aui-marquee--right .aui-marquee__track {
+    animation-name: aui-marquee-right;
+  }
+
+  .aui-marquee--up .aui-marquee__track {
+    animation-name: aui-marquee-up;
+  }
+
+  .aui-marquee--down .aui-marquee__track {
+    animation-name: aui-marquee-down;
+  }
+
+  /* --- vertical --- */
+
+  /* A vertical strip must have a bounded height, otherwise it grows to
+     both copies and reads as a doubled list. `height` (10rem default)
+     sets it; the strip clips the loop. Pass `height="100%"` to fill a
+     sized parent. */
+  .aui-marquee--vertical {
+    flex-direction: column;
+    block-size: var(--aui-marquee-height, 10rem);
+  }
+
+  .aui-marquee--vertical .aui-marquee__track {
+    flex-direction: column;
+    inline-size: auto;
+    block-size: max-content;
+  }
+
+  .aui-marquee--vertical .aui-marquee__group {
+    flex-direction: column;
+    padding-inline-end: 0;
+    padding-block-end: var(--aui-marquee-gap);
+  }
+
+  /* --- pause --- */
+
+  .aui-marquee--pause:hover .aui-marquee__track,
+  .aui-marquee--pause:focus-within .aui-marquee__track {
+    animation-play-state: paused;
+  }
+
+  /* The real WCAG 2.2.2 control: a visible checkbox that outranks the
+     hover rule above and needs no script. */
+  .aui-marquee:has(.aui-marquee__pause-input:checked) .aui-marquee__track {
+    animation-play-state: paused;
+  }
+
+  .aui-marquee__pause {
+    position: absolute;
+    inset-block-start: var(--ui-space-1);
+    inset-inline-end: var(--ui-space-1);
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-full);
+    background-color: var(--ui-background);
+    color: var(--ui-foreground);
+    cursor: pointer;
+  }
+
+  .aui-marquee__pause:hover {
+    background-color: var(--ui-secondary);
+  }
+
+  .aui-marquee__pause:has(.aui-marquee__pause-input:focus-visible) {
+    outline: var(--ui-focus-ring-width) solid var(--ui-ring);
+    outline-offset: var(--ui-focus-ring-offset);
+  }
+
+  /* Visually hidden, still focusable and announced. */
+  .aui-marquee__pause-input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Pause bars; checked swaps to a play triangle. */
+  .aui-marquee__pause-icon {
+    display: block;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    background:
+      linear-gradient(currentColor, currentColor) left / 0.15rem 100% no-repeat,
+      linear-gradient(currentColor, currentColor) right / 0.15rem 100% no-repeat;
+  }
+
+  .aui-marquee__pause-input:checked + .aui-marquee__pause-icon {
+    inline-size: 0;
+    block-size: 0;
+    background: none;
+    border-block: 0.3rem solid transparent;
+    border-inline-start: 0.45rem solid currentColor;
+    margin-inline-start: 0.1rem;
+  }
+
+  /* --- edge fade --- */
+
+  .aui-marquee--fade .aui-marquee__viewport {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--aui-marquee-fade),
+      black calc(100% - var(--aui-marquee-fade)),
+      transparent
+    );
+  }
+
+  .aui-marquee--fade.aui-marquee--vertical .aui-marquee__viewport {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      black var(--aui-marquee-fade),
+      black calc(100% - var(--aui-marquee-fade)),
+      transparent
+    );
+  }
+
+  /* --- keyframes --- */
+
+  @keyframes aui-marquee-left {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: var(--aui-marquee-shift, -50%) 0;
+    }
+  }
+
+  @keyframes aui-marquee-right {
+    from {
+      translate: var(--aui-marquee-shift, -50%) 0;
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+
+  @keyframes aui-marquee-up {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 var(--aui-marquee-shift, -50%);
+    }
+  }
+
+  @keyframes aui-marquee-down {
+    from {
+      translate: 0 var(--aui-marquee-shift, -50%);
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+
+  /* Reduced motion: stop the loop and let the strip scroll instead of
+     animating. The duplicate group is removed so the content is not read
+     or tabbed through twice. */
+  @media (prefers-reduced-motion: reduce) {
+    .aui-marquee {
+      overflow: auto;
+    }
+
+    /* Two classes: the direction rule that sets animation-name has the
+       same specificity, so a bare `.aui-marquee__track` would lose. */
+    .aui-marquee .aui-marquee__track {
+      animation: none;
+    }
+
+    .aui-marquee__group[aria-hidden="true"] {
+      display: none;
+    }
+
+    /* Nothing moves, so the pause switch would be a dead control. */
+    .aui-marquee__pause {
+      display: none;
+    }
+  }
+</style>

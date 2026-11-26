@@ -1,0 +1,73 @@
+---
+import DemoTabs from "../DemoTabs.astro";
+import {
+  Badge,
+  Marquee,
+} from "@parsakafi/astro-ui";
+
+const {demoIds, codeHtml} = Astro.props as {demoIds: string[]; codeHtml: Map<string, string>};
+
+const tags = ["Astro", "CSS", "Tokens", "RTL", "A11y", "Zero JS"];
+const logos = ["Acme", "Globex", "Initech", "Umbrella", "Hooli"];
+const releases = ["v0.4 — Reveal", "v0.3 — Lightbox", "v0.2 — Charts", "v0.1 — Foundation"];
+---
+
+<div>
+    {demoIds.map((id) => (
+      <Fragment>
+        {id === "basic" && (
+          <div class="docs-demo-block" id={`demo-marquee-${id}`}>
+            <h3 class="docs-demo-title">Basic</h3>
+            <DemoTabs id="dm-marquee-basic">
+              <Fragment slot="preview">
+                <Marquee ariaLabel="Featured tags" copies={4}>
+                  {tags.map((tag) => <Badge variant="soft">{tag}</Badge>)}
+                </Marquee>
+                <p class="docs-demo-note">
+                  The round pause switch is a real checkbox — no JavaScript.
+                  Checking it pauses the loop with <code>:has()</code>; the state
+                  survives the pointer leaving, and it works on touch and by
+                  keyboard.
+                </p>
+              </Fragment>
+              <Fragment slot="code">
+                <Fragment set:html={codeHtml.get("basic")} />
+              </Fragment>
+            </DemoTabs>
+          </div>
+        )}
+        {id === "edges" && (
+          <div class="docs-demo-block" id={`demo-marquee-${id}`}>
+            <h3 class="docs-demo-title">Edge fade &amp; pause</h3>
+            <DemoTabs id="dm-marquee-edges">
+              <Fragment slot="preview">
+                <Marquee pauseOnHover fade speed={18} gap="lg" copies={4} ariaLabel="Customer logos">
+                  {logos.map((logo) => <Badge>{logo}</Badge>)}
+                </Marquee>
+              </Fragment>
+              <Fragment slot="code">
+                <Fragment set:html={codeHtml.get("edges")} />
+              </Fragment>
+            </DemoTabs>
+          </div>
+        )}
+        {id === "vertical" && (
+          <div class="docs-demo-block" id={`demo-marquee-${id}`}>
+            <h3 class="docs-demo-title">Vertical &mdash; bounded height</h3>
+            <DemoTabs id="dm-marquee-vertical">
+              <Fragment slot="preview">
+                <Marquee direction="up" speed={12} height="8rem" fade ariaLabel="Changelog">
+                  {releases.map((release) => (
+                    <Badge variant="outline">{release}</Badge>
+                  ))}
+                </Marquee>
+              </Fragment>
+              <Fragment slot="code">
+                <Fragment set:html={codeHtml.get("vertical")} />
+              </Fragment>
+            </DemoTabs>
+          </div>
+        )}
+      </Fragment>
+    ))}
+  </div>

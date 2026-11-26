@@ -23,6 +23,7 @@ export { default as BubbleGroup } from "./src/components/data-display/BubbleGrou
 export { default as BubbleReactions } from "./src/components/data-display/BubbleReactions.astro";
 export { default as Chart } from "./src/components/data-display/Chart.astro";
 export { default as Empty } from "./src/components/data-display/Empty.astro";
+export { default as Marquee } from "./src/components/data-display/Marquee.astro";
 export { default as Progress } from "./src/components/data-display/Progress.astro";
 export { default as Table } from "./src/components/data-display/Table.astro";
 export { default as Tag } from "./src/components/data-display/Tag.astro";

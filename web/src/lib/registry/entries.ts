@@ -3,6 +3,7 @@ export {buttonGroup} from "./button-group";
 export {badge} from "./badge";
 export {card} from "./card";
 export {reveal} from "./reveal";
+export {marquee} from "./marquee";
 export {avatar} from "./avatar";
 export {alert} from "./alert";
 export {spinner} from "./spinner";
