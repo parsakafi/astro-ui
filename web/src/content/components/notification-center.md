@@ -8,7 +8,7 @@ importPath: "@parsakafi/astro-ui"
 exportName: "NotificationCenter"
 js: true
 since: "0.1.0"
-isNew: true
+isNew: false
 related: ["menu", "sheet", "empty"]
 features:
   - "Unread badge with 99+ cap, mirrored into the trigger's accessible name"

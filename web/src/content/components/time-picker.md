@@ -8,7 +8,7 @@ importPath: "@parsakafi/astro-ui"
 exportName: "TimePicker"
 js: true
 since: "0.1.0"
-isNew: true
+isNew: false
 related: ["date-picker", "select", "field"]
 features:
   - "Four variants: `select` slots, native `input`, scroll `wheel`, circular `clock`"

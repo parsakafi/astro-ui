@@ -8,7 +8,7 @@ importPath: "@parsakafi/astro-ui"
 exportName: "Navbar"
 js: false
 since: "0.1.0"
-isNew: true
+isNew: false
 related: ["sidebar", "menu", "sheet"]
 features:
   - "3 surfaces: bordered, elevated, transparent"

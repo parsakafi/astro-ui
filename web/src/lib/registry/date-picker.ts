@@ -83,6 +83,5 @@ export const datePicker: ComponentMeta = {
         },
     ],
     since: "0.1.0",
-    new: true,
     related: ["input", "field", "time-picker"],
 };

@@ -58,6 +58,5 @@ export const timeline: ComponentMeta = {
         },
     ],
     since: "0.1.0",
-    new: true,
     related: ["stepper", "separator", "card"],
 };

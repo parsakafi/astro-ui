@@ -79,6 +79,5 @@ export const sidebar: ComponentMeta = {
         },
     ],
     since: "0.1.0",
-    new: true,
     related: ["navbar", "sheet", "tree"],
 };

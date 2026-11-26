@@ -6,6 +6,55 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `Reveal` — zero-JS entrance wrapper (fade, four slide directions, zoom,
+  blur) driven by the motion tokens, with `delay`/`distance`/`duration`
+  and an optional scroll-linked `trigger="view"` (it tracks the element
+  entering the viewport, so it can rest mid-fade and reverses on scroll
+  back — the default `load` trigger is the one-shot entrance) that
+  degrades to the on-load reveal where `animation-timeline` is
+  unsupported.
+
+- `Marquee` — zero-JS infinite ticker (four directions, `speed`, `gap`,
+  edge `fade`, `pauseOnHover`) that fills its container and repeats its
+  content 2–8 times (`copies`), so short strips loop without a blank
+  band. Vertical strips are bounded by `height` (10rem by default, or
+  `100%` for a sized parent) — previously an unbounded one grew to both
+  copies and read as a doubled list. Every copy after the first is
+  `aria-hidden` and `inert`, so the content is read and tabbed through
+  once. A visible pause switch ships by default (`pauseControl`): a real
+  checkbox that pauses the loop through `:has()` with no JavaScript, so
+  pointer, touch and keyboard users all get the WCAG 2.2.2 control.
+
+- `Button effect="shine" | "press" | "glow"` — motion accents on the
+  existing API: a light sweep, a spring press, and a ring halo that
+  composes with `shadow`. Each carries its own reduced-motion rule.
+
+- Overlay enter/exit motion — Dialog, AlertDialog, Sheet, Popover, Menu,
+  HoverCard and Toast animate on the motion tokens (panel fade/lift,
+  backdrop cross-fade, sheet slide, popover/menu fade-and-settle).
+  Native dialogs, sheets, popovers and menus use `@starting-style` and
+  `transition-behavior: allow-discrete` (with `overlay`) so the exit can
+  finish before the element leaves the top layer; reduced motion skips
+  the transitions. Toast's enter/exit keyframes and hardcoded timings
+  were replaced, and `Toaster` now drops toasts on `transitionend`.
+
+- `docs/motion.md` — the motion tokens, the reduced-motion contract and
+  the rules an animation has to follow.
+
+### Changed
+
+- Motion timing is now one scale. Components compose `--ui-duration-*`
+  with `--ui-ease-*` instead of the combined `--ui-transition-*`
+  shorthands, and ambient loops have tokens too (`--ui-duration-spin`,
+  `-pulse`, `-cycle`, `-drift`), so Skeleton's `2s`, the spinners,
+  progress, attachment and avatar animations no longer hard-code
+  milliseconds. `--ui-transition-*` stays as a deprecated alias for
+  0.4.x (removed in 0.5.0); `--ui-transition-slow` resolves to 400ms now
+  (was 350ms) and the aliases use `--ui-ease-standard` instead of `ease`.
+  `--ui-transition-delay` is now `--ui-motion-delay`.
+
 ## [0.3.0] - 2026-11-18
 
 Hardening release: crisp circular geometry under squircle themes, fixes

@@ -8,7 +8,7 @@ importPath: "@parsakafi/astro-ui"
 exportName: "Timeline"
 js: false
 since: "0.1.0"
-isNew: true
+isNew: false
 related: ["stepper", "separator", "card"]
 features:
   - "Semantic `<ol>` / `<li>` — no list role needed"

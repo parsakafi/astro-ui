@@ -8,7 +8,7 @@ importPath: "@parsakafi/astro-ui"
 exportName: "BeforeAfter"
 js: true
 since: "0.1.0"
-isNew: true
+isNew: false
 related: ["aspect-ratio", "carousel", "card"]
 features:
   - "Native range input drives the split — pointer, touch, and keyboard all work"

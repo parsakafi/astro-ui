@@ -8,7 +8,7 @@ importPath: "@parsakafi/astro-ui"
 exportName: "Tree"
 js: true
 since: "0.1.0"
-isNew: true
+isNew: false
 related: ["menu", "sidebar", "breadcrumb"]
 features:
   - "Data-driven recursion via `Astro.self` — any depth, correct `aria-level`"

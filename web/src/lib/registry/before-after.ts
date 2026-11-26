@@ -78,6 +78,5 @@ export const beforeAfter: ComponentMeta = {
         },
     ],
     since: "0.1.0",
-    new: true,
     related: ["aspect-ratio", "carousel", "card"],
 };

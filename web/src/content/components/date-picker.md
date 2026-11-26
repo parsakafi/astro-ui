@@ -8,7 +8,7 @@ importPath: "@parsakafi/astro-ui"
 exportName: "DatePicker"
 js: true
 since: "0.1.0"
-isNew: true
+isNew: false
 related: ["input", "field", "time-picker"]
 features:
   - "Native `<input type=\"date\">` baseline — works with zero JS"

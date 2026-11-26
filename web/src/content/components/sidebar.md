@@ -8,7 +8,7 @@ importPath: "@parsakafi/astro-ui"
 exportName: "Sidebar"
 js: false
 since: "0.1.0"
-isNew: true
+isNew: false
 related: ["navbar", "sheet", "tree"]
 features:
   - "Attached (flush) or floating (stand-off) surfaces"

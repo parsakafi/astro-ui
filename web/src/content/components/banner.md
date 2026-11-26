@@ -8,7 +8,7 @@ importPath: "@parsakafi/astro-ui"
 exportName: "Banner"
 js: false
 since: "0.1.0"
-isNew: true
+isNew: false
 related: ["alert", "toast", "timeline"]
 features:
   - "6 variants: primary, info, success, warning, error, neutral"

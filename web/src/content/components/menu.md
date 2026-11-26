@@ -8,7 +8,7 @@ importPath: "@parsakafi/astro-ui"
 exportName: "Menu"
 js: true
 since: "0.1.0"
-isNew: true
+isNew: false
 related: ["popover", "button", "sheet"]
 features:
   - "WAI-ARIA menu-button pattern: aria-haspopup, aria-expanded, role=menu"
