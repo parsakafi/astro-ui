@@ -405,9 +405,9 @@ const contentClasses = cn(
 
 <script>
   // --- depth variant: a 3D rail driven by transforms, not scrolling ---
-  // Ported from Farsify's depth-carousel: each slide is positioned by its
-  // signed modular distance from the focus, so the active card sits in
-  // front and the rest recede with a Z offset, tilt, blur and veil.
+  // Each slide is positioned by its signed modular distance from the focus,
+  // so the active card sits in front and the rest recede with a Z offset,
+  // tilt, blur and veil.
   // Card size, radius and tint reach the CSS as variables on the root,
   // so the engine only carries what it computes with.
   interface DepthCfg {
@@ -650,7 +650,7 @@ const contentClasses = cn(
   };
 
   // --- circular variant: the cards follow an arc instead of a scroll rail ---
-  // Ported from Farsify's circular-gallery: each card sits on a circle
+  // Each card sits on a circle
   // whose radius comes from the card spacing and the bend step, and turns
   // with its tangent, so the strip reads as a ring rotating past the focus.
   interface CircularCfg {
