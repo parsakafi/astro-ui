@@ -27,6 +27,19 @@ versioning follows [SemVer](https://semver.org/).
   checkbox that pauses the loop through `:has()` with no JavaScript, so
   pointer, touch and keyboard users all get the WCAG 2.2.2 control.
 
+- `Carousel variant="depth"` — a 3D rail where the focused card sits
+  centred and the rest recede with a `translateZ`/`rotateY` step, a
+  multiply tint veil and a depth falloff blur. Drag with a flick, a
+  horizontal wheel gesture, the overlay arrows, the dots or ←/→ drive
+  it; the card stack scales down to fit narrow containers and snaps
+  instantly under reduced motion. Slides keep the `CarouselSlide` API —
+  the first `<img>` becomes that card's cover — and `depth`, `spread`,
+  `tilt`, `tiltDirection`, `perspective`, `visibleCards`, `falloff`,
+  `blur`, `cardWidth`/`cardHeight`/`radius`, `tint` and `duration`/`ease`
+  tune the rail. Depth mode defaults to looping, reuses the existing
+  autoplay machinery, and renders its indicators as a solid pill below
+  the cards instead of overlaying the stage.
+
 - `Button effect="shine" | "press" | "glow"` — motion accents on the
   existing API: a light sweep, a spring press, and a ring halo that
   composes with `shadow`. Each carries its own reduced-motion rule.

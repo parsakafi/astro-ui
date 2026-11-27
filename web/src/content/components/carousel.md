@@ -18,7 +18,8 @@ features:
   - "Per-slide captions (title + description) overlaid on the slide's lower edge"
   - "Autoplay with a configurable interval; pauses on hover and focus"
   - "Keyboard navigation when the scroll container is focused; slides announced as “x of y”"
-  - "Horizontal and vertical orientations; single and multiple (peek) variants"
+  - "Horizontal and vertical orientations; single, multiple (peek) and depth (3D rail) variants"
+  - "Depth variant: drag with flick, horizontal wheel, arrows, dots and keyboard navigate receding 3D cards"
   - "Programmatic API via carousel:set; carousel:change fires on every move"
   - "snapType mandatory/proximity, custom gap and slide basis"
 a11y:
@@ -26,7 +27,7 @@ a11y:
   - "Slides carry aria-roledescription=slide and “x of y” aria-labels via the script"
   - "Scroll container is tabindex=0 so keyboard users can reach slide navigation"
   - "Buttons carry explicit aria-labels; counter is live text"
-  - "Reduced motion: scrollIntoView respects the browser's behavior setting"
+  - "Reduced motion: scrollIntoView respects the browser's behavior setting; depth navigation jumps instantly with no easing"
 usage: |-
   ---
   import { Carousel, CarouselSlide } from "@parsakafi/astro-ui";
@@ -37,7 +38,7 @@ usage: |-
     <CarouselSlide><div class="card">2</div></CarouselSlide>
     <CarouselSlide><div class="card">3</div></CarouselSlide>
   </Carousel>
-demoIds: ["horizontal", "multiple", "vertical", "loop", "overlay-arrows", "indicators", "captions", "autoplay"]
+demoIds: ["depth", "horizontal", "multiple", "vertical", "loop", "overlay-arrows", "indicators", "captions", "autoplay"]
 props:
   - name: "label"
     type: "string"
@@ -48,9 +49,37 @@ props:
     def: "\"horizontal\""
     description: "Scroll axis."
   - name: "variant"
-    type: "\"single\" | \"multiple\""
+    type: "\"single\" | \"multiple\" | \"depth\""
     def: "\"single\""
-    description: "One slide per snap, or a peek layout sized via slideBasis."
+    description: "One slide per snap, a peek layout via slideBasis, or a receding 3D rail."
+  - name: "depth / spread / tilt"
+    type: "number"
+    def: "220 / 90 / 22"
+    description: "Z step, horizontal step and rear-card Y rotation for variant=\"depth\"."
+  - name: "tiltDirection"
+    type: "\"left\" | \"right\""
+    def: "\"right\""
+    description: "Side the depth rail opens toward."
+  - name: "perspective / visibleCards"
+    type: "number"
+    def: "1400 / 4"
+    description: "Scene perspective and cards shown on each side of the focus."
+  - name: "falloff / blur"
+    type: "number"
+    def: "0.2 / 6"
+    description: "Brightness lost per receding step and maximum blur (px)."
+  - name: "cardWidth / cardHeight / radius"
+    type: "number"
+    def: "300 / 380 / 18"
+    description: "Card size and corner radius (px) in depth mode."
+  - name: "tint"
+    type: "string"
+    def: "muted-foreground"
+    description: "Multiply-blend veil colour on receding cards."
+  - name: "duration / ease"
+    type: "number / string"
+    def: "700 / power3.out"
+    description: "Tween duration and easing for depth navigation."
   - name: "loop"
     type: "boolean"
     def: "false"
@@ -124,6 +153,8 @@ faq:
     a: "The browser owns the physics: touch momentum, trackpad inertia, rtl, and resize all behave natively, and the script only syncs state. Transform-based carousels re-implement all of that and usually get drag wrong."
   - q: "How do I drive it from outside?"
     a: "Dispatch carousel:set on the root with {index: 2} or {action: 'next'}. Listen for carousel:change to sync external UI like dot indicators."
+  - q: "How does variant=\"depth\" work?"
+    a: "Each slide's first <img> becomes a card in a CSS 3D rail. The active card sits centred; the rest recede in Z with a tilt, blur and dark veil. Drag with a flick, use a horizontal wheel gesture, arrows, dots or the arrow keys while the carousel is focused. It scales down to fit narrow containers, and under prefers-reduced-motion the cards jump straight to the target with no tween."
 ---
 
 Carousel is a native scroll container with CSS scroll-snap — scrolling IS the interaction, so touch, trackpad, and drag all work with no positioning math. Prev/next buttons and an optional counter ride the header row; a small scoped script syncs the active slide on scroll, wires buttons, and adds ArrowLeft/ArrowRight (↑/↓ vertical) navigation with optional loop wrap. Slides are CarouselSlide wrappers around any content, each announced as “x of y”. variant="multiple" shows a peek layout sized via slideBasis. A bubbling carousel:change event fires on move, and carousel:set ({index} or {action}) drives it programmatically.

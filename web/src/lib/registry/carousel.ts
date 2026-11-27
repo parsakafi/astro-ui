@@ -20,7 +20,8 @@ export const carousel: ComponentMeta = {
         "Per-slide captions (title + description) overlaid on the slide's lower edge",
         "Autoplay with a configurable interval; pauses on hover and focus",
         "Keyboard navigation when the scroll container is focused; slides announced as \u201cx of y\u201d",
-        "Horizontal and vertical orientations; single and multiple (peek) variants",
+        "Horizontal and vertical orientations; single, multiple (peek) and depth (3D rail) variants",
+        "Depth variant: drag with flick, horizontal wheel, arrows, dots and keyboard navigate receding 3D cards",
         "Programmatic API via carousel:set; carousel:change fires on every move",
         "snapType mandatory/proximity, custom gap and slide basis",
     ],
@@ -29,9 +30,14 @@ export const carousel: ComponentMeta = {
         "Slides carry aria-roledescription=slide and \u201cx of y\u201d aria-labels via the script",
         "Scroll container is tabindex=0 so keyboard users can reach slide navigation",
         "Buttons carry explicit aria-labels; counter is live text",
-        "Reduced motion: scrollIntoView respects the browser's behavior setting",
+        "Reduced motion: scrollIntoView respects the browser's behavior setting; depth navigation jumps instantly with no easing",
     ],
     demos: [
+        {
+            id: "depth",
+            title: "Depth (3D rail)",
+            code: `<Carousel\n  label="Depth carousel of travel photos"\n  variant="depth"\n  cardWidth={240}\n  cardHeight={300}\n  spread={72}\n  indicators\n  controlsPlacement="overlay"\n  showCounter={false}\n  style="inline-size:100%;max-inline-size:34rem"\n>\n  <CarouselSlide><img src="/demo/carousel/dunes.svg" alt="Illustrated desert dunes at golden hour" /></CarouselSlide>\n  <CarouselSlide><img src="/demo/carousel/lake.svg" alt="Illustrated alpine lake below snowy peaks" /></CarouselSlide>\n  <CarouselSlide><img src="/demo/carousel/tokyo.svg" alt="Illustrated neon-lit alley at night" /></CarouselSlide>\n  <CarouselSlide><img src="/demo/carousel/coast.svg" alt="Illustrated coastal cliffs at sunset" /></CarouselSlide>\n  <CarouselSlide><img src="/demo/carousel/forest.svg" alt="Illustrated misty pine forest" /></CarouselSlide>\n  <CarouselSlide><img src="/demo/carousel/city.svg" alt="Illustrated city skyline at blue hour" /></CarouselSlide>\n</Carousel>\n<!-- The first <img> in each slide is the card cover. Drag with a flick,\n     use a horizontal wheel, arrows, dots or the arrow keys while focused.\n     depth/spread/tilt/perspective/visibleCards/falloff/blur/duration/ease\n     tune the 3D rail. Reduced motion snaps to each card instantly. -->`,
+        },
         {
             id: "horizontal",
             title: "Horizontal single",
@@ -76,7 +82,14 @@ export const carousel: ComponentMeta = {
     props: [
         t("label", "string", `"Carousel"`, "Accessible name for the carousel region."),
         t("orientation", `"horizontal" | "vertical"`, `"horizontal"`, "Scroll axis."),
-        t("variant", `"single" | "multiple"`, `"single"`, "One slide per snap, or a peek layout sized via slideBasis."),
+        t("variant", `"single" | "multiple" | "depth"`, `"single"`, "One slide per snap, a peek layout via slideBasis, or a receding 3D rail."),
+        t("depth / spread / tilt", "number", "220 / 90 / 22", "Z step, horizontal step and rear-card Y rotation for variant=\"depth\"."),
+        t("tiltDirection", `"left" | "right"`, `"right"`, "Side the depth rail opens toward."),
+        t("perspective / visibleCards", "number", "1400 / 4", "Scene perspective and cards shown on each side of the focus."),
+        t("falloff / blur", "number", "0.2 / 6", "Brightness lost per receding step and maximum blur (px)."),
+        t("cardWidth / cardHeight / radius", "number", "300 / 380 / 18", "Card size and corner radius (px) in depth mode."),
+        t("tint", "string", "muted-foreground", "Multiply-blend veil colour on receding cards."),
+        t("duration / ease", "number / string", "700 / power3.out", "Tween duration and easing for depth navigation."),
         t("loop", "boolean", "false", "Wrap navigation from the last slide to the first and back."),
         t("defaultIndex", "number", "0", "Zero-based slide shown initially."),
         t("controls", "boolean", "true", "Show the prev/next buttons."),
@@ -102,6 +115,10 @@ export const carousel: ComponentMeta = {
         {
             q: "How do I drive it from outside?",
             a: "Dispatch carousel:set on the root with {index: 2} or {action: 'next'}. Listen for carousel:change to sync external UI like dot indicators.",
+        },
+        {
+            q: "How does variant=\"depth\" work?",
+            a: "Each slide's first <img> becomes a card in a CSS 3D rail. The active card sits centred; the rest recede in Z with a tilt, blur and dark veil. Drag with a flick, use a horizontal wheel gesture, arrows, dots or the arrow keys while the carousel is focused. It scales down to fit narrow containers, and under prefers-reduced-motion the cards jump straight to the target with no tween.",
         },
     ],
     since: "0.1.0",

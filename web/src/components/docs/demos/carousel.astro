@@ -11,6 +11,48 @@ const {demoIds, codeHtml} = Astro.props as {demoIds: string[]; codeHtml: Map<str
 <div>
     {demoIds.map((id) => (
       <Fragment>
+        {id === "depth" && (
+          <div class="docs-demo-block" id={`demo-carousel-${id}`}>
+            <h3 class="docs-demo-title">Depth (3D rail)</h3>
+            <DemoTabs id="dm-carousel-depth">
+              <Fragment slot="preview">
+                <Carousel
+                  id="car-depth"
+                  label="Depth carousel of travel photos"
+                  variant="depth"
+                  cardWidth={240}
+                  cardHeight={300}
+                  spread={72}
+                  indicators
+                  controlsPlacement="overlay"
+                  showCounter={false}
+                  class="car-depth"
+                >
+                  {[
+                    {src: "/demo/carousel/dunes.svg", alt: "Illustrated desert dunes at golden hour"},
+                    {src: "/demo/carousel/lake.svg", alt: "Illustrated alpine lake below snowy peaks"},
+                    {src: "/demo/carousel/tokyo.svg", alt: "Illustrated neon-lit alley at night"},
+                    {src: "/demo/carousel/coast.svg", alt: "Illustrated coastal cliffs at sunset"},
+                    {src: "/demo/carousel/forest.svg", alt: "Illustrated misty pine forest"},
+                    {src: "/demo/carousel/city.svg", alt: "Illustrated city skyline at blue hour"},
+                  ].map((photo) => (
+                    <CarouselSlide>
+                      <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
+                    </CarouselSlide>
+                  ))}
+                </Carousel>
+                <p class="docs-demo-note">
+                  Drag with a flick, use a horizontal wheel gesture, the arrow
+                  buttons, the dots or ← / → while focused. The cards recede in
+                  3D and snap back under reduced motion.
+                </p>
+              </Fragment>
+              <Fragment slot="code">
+                <Fragment set:html={codeHtml.get("depth")} />
+              </Fragment>
+            </DemoTabs>
+          </div>
+        )}
         {id === "horizontal" && (
           <div class="docs-demo-block" id={`demo-carousel-${id}`}>
             <h3 class="docs-demo-title">Horizontal single</h3>

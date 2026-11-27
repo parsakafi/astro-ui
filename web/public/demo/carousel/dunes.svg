@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" role="img" aria-label="Illustrated desert dunes under a violet sunset">
+  <defs>
+    <linearGradient id="dune-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6d28d9"/>
+      <stop offset="0.55" stop-color="#fb7185"/>
+      <stop offset="1" stop-color="#fde68a"/>
+    </linearGradient>
+    <linearGradient id="dune-far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#dune-sky)"/>
+  <circle cx="545" cy="360" r="96" fill="#fef3c7"/>
+  <circle cx="545" cy="360" r="156" fill="#fef3c7" opacity="0.2"/>
+  <path d="M0 655 C 150 590, 255 640, 390 602 C 530 562, 660 610, 800 566 L 800 1000 L 0 1000 Z" fill="url(#dune-far)"/>
+  <path d="M0 745 C 165 676, 310 752, 470 704 C 610 662, 710 706, 800 682 L 800 1000 L 0 1000 Z" fill="#9a3412"/>
+  <path d="M0 840 C 190 776, 340 858, 530 812 C 665 780, 735 806, 800 792 L 800 1000 L 0 1000 Z" fill="#7c2d12"/>
+  <path d="M0 915 C 210 872, 370 946, 570 906 C 685 882, 745 898, 800 886 L 800 1000 L 0 1000 Z" fill="#431407"/>
+  <g stroke="#fbbf24" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.45">
+    <path d="M58 716 C 190 682, 300 728, 430 700"/>
+    <path d="M430 828 C 550 802, 650 828, 764 812"/>
+  </g>
+  <g stroke="#451a03" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.4">
+    <path d="M120 900 C 230 878, 330 906, 452 890"/>
+  </g>
+  <g stroke="#7c2d12" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.75">
+    <path d="M188 226 q13 -11 26 0 q13 -11 26 0"/>
+    <path d="M292 286 q10 -9 20 0 q10 -9 20 0"/>
+    <path d="M148 322 q9 -8 18 0 q9 -8 18 0"/>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" role="img" aria-label="Illustrated alpine lake below snowy peaks">
+  <defs>
+    <linearGradient id="lake-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="lake-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0ea5e9"/>
+      <stop offset="1" stop-color="#075985"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#lake-sky)"/>
+  <circle cx="596" cy="216" r="70" fill="#fef9c3"/>
+  <circle cx="596" cy="216" r="118" fill="#fef9c3" opacity="0.22"/>
+  <path d="M0 520 L148 322 L282 470 L424 258 L562 462 L680 348 L800 500 L800 650 L0 650 Z" fill="#94a3b8"/>
+  <path d="M424 258 L474 322 L444 332 L414 312 L386 344 L366 330 Z" fill="#f8fafc"/>
+  <path d="M148 322 L196 386 L172 394 L150 378 L128 398 L112 386 Z" fill="#f8fafc"/>
+  <path d="M680 348 L716 400 L696 406 L678 392 L660 408 L648 398 Z" fill="#f8fafc"/>
+  <path d="M0 606 L128 508 L252 606 L392 496 L520 604 L636 528 L800 616 L800 700 L0 700 Z" fill="#64748b"/>
+  <rect y="664" width="800" height="336" fill="url(#lake-water)"/>
+  <ellipse cx="596" cy="740" rx="96" ry="18" fill="#e0f2fe" opacity="0.45"/>
+  <path d="M0 664 L98 664 L128 700 L158 664 L252 664 L286 706 L318 664 L420 664 L448 696 L478 664 L800 664 L800 700 L0 700 Z" fill="#14532d"/>
+  <g fill="#166534">
+    <path d="M92 664 L126 552 L160 664 Z"/>
+    <path d="M232 664 L272 532 L312 664 Z"/>
+    <path d="M374 664 L410 566 L446 664 Z"/>
+  </g>
+  <g fill="#14532d">
+    <path d="M64 664 L92 596 L120 664 Z"/>
+    <path d="M300 664 L330 584 L360 664 Z"/>
+    <path d="M676 664 L706 578 L736 664 Z"/>
+    <path d="M740 664 L766 606 L792 664 Z"/>
+  </g>
+  <g stroke="#166534" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.8">
+    <path d="M168 196 q13 -11 26 0 q13 -11 26 0"/>
+    <path d="M268 154 q10 -9 20 0 q10 -9 20 0"/>
+  </g>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" role="img" aria-label="Illustrated misty pine forest at sunrise">
+  <defs>
+    <linearGradient id="forest-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a7f3d0"/>
+      <stop offset="1" stop-color="#ecfdf5"/>
+    </linearGradient>
+    <linearGradient id="forest-ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#166534"/>
+      <stop offset="1" stop-color="#052e16"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#forest-sky)"/>
+  <circle cx="400" cy="270" r="98" fill="#fefce8"/>
+  <circle cx="400" cy="270" r="168" fill="#fefce8" opacity="0.28"/>
+  <g fill="#22c55e" opacity="0.35">
+    <path d="M60 640 L150 380 L240 640 Z"/>
+    <path d="M210 640 L300 330 L390 640 Z"/>
+    <path d="M420 640 L520 350 L620 640 Z"/>
+    <path d="M590 640 L680 400 L770 640 Z"/>
+  </g>
+  <rect y="520" width="800" height="60" fill="#ecfdf5" opacity="0.55"/>
+  <g fill="#15803d">
+    <path d="M-20 760 L92 452 L204 760 Z"/>
+    <path d="M168 760 L302 400 L436 760 Z"/>
+    <path d="M400 760 L520 470 L640 760 Z"/>
+    <path d="M598 760 L714 430 L830 760 Z"/>
+  </g>
+  <rect y="668" width="800" height="56" fill="#ecfdf5" opacity="0.6"/>
+  <g fill="#166534">
+    <path d="M-30 900 L100 560 L230 900 Z"/>
+    <path d="M186 900 L330 520 L474 900 Z"/>
+    <path d="M430 900 L566 570 L702 900 Z"/>
+    <path d="M636 900 L770 600 L904 900 Z"/>
+  </g>
+  <path d="M0 880 L140 880 L170 1000 L0 1000 Z" fill="#14532d"/>
+  <path d="M800 880 L660 880 L630 1000 L800 1000 Z" fill="#14532d"/>
+  <rect y="900" width="800" height="100" fill="url(#forest-ground)"/>
+  <g stroke="#14532d" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.75">
+    <path d="M188 188 q12 -10 24 0 q12 -10 24 0"/>
+    <path d="M540 220 q10 -9 20 0 q10 -9 20 0"/>
+    <path d="M292 136 q9 -8 18 0 q9 -8 18 0"/>
+  </g>
+</svg>
