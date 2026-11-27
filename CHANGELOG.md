@@ -30,15 +30,27 @@ versioning follows [SemVer](https://semver.org/).
 - `Carousel variant="depth"` — a 3D rail where the focused card sits
   centred and the rest recede with a `translateZ`/`rotateY` step, a
   multiply tint veil and a depth falloff blur. Drag with a flick, a
-  horizontal wheel gesture, the overlay arrows, the dots or ←/→ drive
-  it; the card stack scales down to fit narrow containers and snaps
-  instantly under reduced motion. Slides keep the `CarouselSlide` API —
-  the first `<img>` becomes that card's cover — and `depth`, `spread`,
-  `tilt`, `tiltDirection`, `perspective`, `visibleCards`, `falloff`,
-  `blur`, `cardWidth`/`cardHeight`/`radius`, `tint` and `duration`/`ease`
-  tune the rail. Depth mode defaults to looping, reuses the existing
+  horizontal wheel gesture, the overlay arrows, the dots, ←/→ or a click
+  on a side card drive it; the card stack scales down to fit narrow
+  containers and snaps instantly under reduced motion. Slides keep the
+  `CarouselSlide` API — the first `<img>` becomes that card's cover —
+  and `depth`, `spread`, `tilt`, `tiltDirection`, `perspective`,
+  `visibleCards`, `falloff`, `blur`, `cardWidth`/`cardHeight`/`radius`,
+  `tint` and `duration`/`ease` tune the rail. Depth always wraps (a ring
+  has no ends, so the `loop` prop is ignored), reuses the existing
   autoplay machinery, and renders its indicators as a solid pill below
   the cards instead of overlaying the stage.
+
+- `Carousel variant="circular"` — the same slides placed on an arc: each
+  card is offset along a circle and rotated with its tangent, so the
+  strip reads as a ring turning past the focus, fading at the stage
+  edges. Drag with a flick or swipe across a horizontal trackpad to
+  spin, or step with the overlay arrows, dots or ←/→; the ring settles
+  on the nearest card and moves instantly under reduced motion. `bend`
+  sets the curvature (`0` flattens it into a row, negative bows the
+  other way), `arcGap` the spacing as a fraction of card width, and
+  `visibleCards` the fade window, alongside the shared `cardWidth`,
+  `cardHeight`, `radius`, `duration` and `ease`.
 
 - `Button effect="shine" | "press" | "glow"` — motion accents on the
   existing API: a light sweep, a spring press, and a ring halo that

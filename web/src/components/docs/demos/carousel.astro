@@ -1,11 +1,35 @@
 ---
+import { Carousel, CarouselSlide } from "@parsakafi/astro-ui";
 import DemoTabs from "../DemoTabs.astro";
-import {
-  Carousel,
-  CarouselSlide,
-} from "@parsakafi/astro-ui";
 
-const {demoIds, codeHtml} = Astro.props as {demoIds: string[]; codeHtml: Map<string, string>};
+const { demoIds, codeHtml } = Astro.props as {
+  demoIds: string[];
+  codeHtml: Map<string, string>;
+};
+
+const carouselPhotos = [
+  {
+    src: "/demo/carousel/dunes.svg",
+    alt: "Illustrated desert dunes at golden hour",
+  },
+  {
+    src: "/demo/carousel/lake.svg",
+    alt: "Illustrated alpine lake below snowy peaks",
+  },
+  {
+    src: "/demo/carousel/tokyo.svg",
+    alt: "Illustrated neon-lit alley at night",
+  },
+  {
+    src: "/demo/carousel/coast.svg",
+    alt: "Illustrated coastal cliffs at sunset",
+  },
+  { src: "/demo/carousel/forest.svg", alt: "Illustrated misty pine forest" },
+  {
+    src: "/demo/carousel/city.svg",
+    alt: "Illustrated city skyline at blue hour",
+  },
+];
 ---
 
 <div>
@@ -26,16 +50,9 @@ const {demoIds, codeHtml} = Astro.props as {demoIds: string[]; codeHtml: Map<str
                   indicators
                   controlsPlacement="overlay"
                   showCounter={false}
-                  class="car-depth"
+                  style="inline-size:100%;max-inline-size:34rem;block-size:24rem"
                 >
-                  {[
-                    {src: "/demo/carousel/dunes.svg", alt: "Illustrated desert dunes at golden hour"},
-                    {src: "/demo/carousel/lake.svg", alt: "Illustrated alpine lake below snowy peaks"},
-                    {src: "/demo/carousel/tokyo.svg", alt: "Illustrated neon-lit alley at night"},
-                    {src: "/demo/carousel/coast.svg", alt: "Illustrated coastal cliffs at sunset"},
-                    {src: "/demo/carousel/forest.svg", alt: "Illustrated misty pine forest"},
-                    {src: "/demo/carousel/city.svg", alt: "Illustrated city skyline at blue hour"},
-                  ].map((photo) => (
+                  {carouselPhotos.map((photo) => (
                     <CarouselSlide>
                       <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
                     </CarouselSlide>
@@ -49,6 +66,44 @@ const {demoIds, codeHtml} = Astro.props as {demoIds: string[]; codeHtml: Map<str
               </Fragment>
               <Fragment slot="code">
                 <Fragment set:html={codeHtml.get("depth")} />
+              </Fragment>
+            </DemoTabs>
+          </div>
+        )}
+        {id === "circular" && (
+          <div class="docs-demo-block" id={`demo-carousel-${id}`}>
+            <h3 class="docs-demo-title">Circular (arc rail)</h3>
+            <DemoTabs id="dm-carousel-circular">
+              <Fragment slot="preview">
+                <Carousel
+                  id="car-circular"
+                  label="Circular carousel of travel photos"
+                  variant="circular"
+                  cardWidth={160}
+                  cardHeight={200}
+                  bend={3}
+                  arcGap={0.14}
+                  visibleCards={2}
+                  indicators
+                  controlsPlacement="overlay"
+                  showCounter={false}
+                  style="inline-size:100%;max-inline-size:34rem;block-size:22rem"
+                >
+                  {carouselPhotos.map((photo) => (
+                    <CarouselSlide>
+                      <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
+                    </CarouselSlide>
+                  ))}
+                </Carousel>
+                <p class="docs-demo-note">
+                  Spin the ring with a drag or a horizontal trackpad swipe, or
+                  step it with the arrows, dots and ← / → while focused. The
+                  cards follow the arc, fade at the edges and settle on the
+                  nearest one.
+                </p>
+              </Fragment>
+              <Fragment slot="code">
+                <Fragment set:html={codeHtml.get("circular")} />
               </Fragment>
             </DemoTabs>
           </div>

@@ -42,9 +42,9 @@ export interface Props {
   label?: string;
   /** Scroll axis. */
   orientation?: "horizontal" | "vertical";
-  /** "single" shows one slide per snap; "multiple" shows a peek layout (slides sized via --aui-carousel-basis); "depth" renders a 3D receding rail. */
-  variant?: "single" | "multiple" | "depth";
-  /** Wrap navigation from the last slide to the first and back. */
+  /** "single" shows one slide per snap; "multiple" shows a peek layout (slides sized via --aui-carousel-basis); "depth" renders a 3D receding rail; "circular" wraps the cards along an arc. */
+  variant?: "single" | "multiple" | "depth" | "circular";
+  /** Wrap navigation from the last slide to the first and back. Always on for the depth and circular variants, which are rings. */
   loop?: boolean;
   /** Zero-based slide shown initially. */
   defaultIndex?: number;
@@ -122,6 +122,12 @@ export interface Props {
     | "power2.inOut"
     | "power3.inOut"
     | "power4.inOut";
+
+  /* --- variant="circular" --- */
+  /** How strongly the circular rail curves; 0 flattens it into a row, negative bows the other way. */
+  bend?: number;
+  /** Space between circular cards as a fraction of card width. */
+  arcGap?: number;
   class?: string;
   id?: string;
 
@@ -164,13 +170,19 @@ const {
   tint = "var(--ui-muted-foreground)",
   duration = 700,
   ease = "power3.out",
+  bend = 3,
+  arcGap = 0.14,
   class: className,
   id,
+  style: authoredStyle,
   ...rest
 } = Astro.props;
 
 const uid = id ?? `aui-car-${Math.random().toString(36).slice(2, 8)}`;
 const isDepth = variant === "depth";
+const isCircular = variant === "circular";
+/** The transform variants are rings with no ends, so they wrap even when `loop` is off. */
+const wraps = loop || autoplay || isDepth || isCircular;
 const text = resolveLabels(
   {
     previous: "Previous slide",
@@ -195,7 +207,7 @@ const ringC = (2 * Math.PI * ringR).toFixed(2);
 
 const config = {
   uid,
-  loop: loop || autoplay || isDepth,
+  loop: wraps,
   defaultIndex,
   counterLabel: counterText,
   autoplay,
@@ -203,7 +215,6 @@ const config = {
   pauseLabel: text.pause,
   resumeLabel: text.resume,
   autoplayStopsOnInteraction,
-  variant,
   depthCfg: isDepth
     ? {
         depth,
@@ -214,14 +225,51 @@ const config = {
         falloff,
         blur,
         cardWidth,
-        cardHeight,
-        radius,
-        tint,
+        duration,
+        ease,
+      }
+    : undefined,
+  circularCfg: isCircular
+    ? {
+        bend,
+        arcGap,
+        cardWidth,
+        visibleCards,
         duration,
         ease,
       }
     : undefined,
 };
+
+/* Hover variants place absolute cards, so the layout variables live on
+   the root and the arrows are offset from the (fixed) card width. */
+const cardVars =
+  isDepth || isCircular
+    ? [
+        `--aui-carousel-arrow-offset:${Math.round(cardWidth / 2 + 62)}px`,
+        `--aui-carousel-card-w:${cardWidth}px`,
+        `--aui-carousel-card-h:${cardHeight}px`,
+        `--aui-carousel-card-radius:${radius}px`,
+        ...(isDepth
+          ? [
+              `--aui-carousel-perspective:${perspective}px`,
+              `--aui-carousel-tint:${tint}`,
+            ]
+          : []),
+      ].join(";")
+    : undefined;
+
+/* Astro drops one of two `style` attributes, so the card variables are
+     merged with the author's style here instead of competing with them. */
+const userStyle =
+  typeof authoredStyle === "string"
+    ? authoredStyle
+    : authoredStyle && typeof authoredStyle === "object"
+      ? Object.entries(authoredStyle as Record<string, string | number>)
+          .map(([key, value]) => `${key}:${value}`)
+          .join(";")
+      : "";
+const rootStyle = [cardVars, userStyle].filter(Boolean).join(";") || undefined;
 
 const classes = cn(
   "aui-carousel",
@@ -248,17 +296,10 @@ const contentClasses = cn(
   aria-label={label}
   data-orientation={orientation}
   data-variant={variant}
-  data-loop={(loop || autoplay || isDepth) ? "true" : "false"}
+  data-loop={wraps ? "true" : "false"}
   data-index={defaultIndex}
   data-autoplay={autoplay ? "true" : undefined}
-  style={isDepth ? [
-    `--aui-carousel-perspective:${perspective}px`,
-    `--aui-carousel-arrow-offset:${Math.round(cardWidth / 2 + 62)}px`,
-    `--aui-carousel-card-w:${cardWidth}px`,
-    `--aui-carousel-card-h:${cardHeight}px`,
-    `--aui-carousel-card-radius:${radius}px`,
-    `--aui-carousel-tint:${tint}`,
-  ].join(";") : undefined}
+  style={rootStyle}
   {...rest}
 >
   {(controlsPlacement === "header" && (controls || showCounter)) && (
@@ -301,7 +342,6 @@ const contentClasses = cn(
       class={contentClasses}
       role="group"
       tabindex="0"
-      data-depth={isDepth ? "true" : undefined}
       style={[
         slideBasis && `--aui-carousel-basis:${slideBasis}`,
         gap && `--aui-carousel-gap:${gap}`,
@@ -368,6 +408,8 @@ const contentClasses = cn(
   // Ported from Farsify's depth-carousel: each slide is positioned by its
   // signed modular distance from the focus, so the active card sits in
   // front and the rest recede with a Z offset, tilt, blur and veil.
+  // Card size, radius and tint reach the CSS as variables on the root,
+  // so the engine only carries what it computes with.
   interface DepthCfg {
     depth: number;
     spread: number;
@@ -377,9 +419,6 @@ const contentClasses = cn(
     falloff: number;
     blur: number;
     cardWidth: number;
-    cardHeight: number;
-    radius: number;
-    tint: string;
     duration: number;
     ease: string;
   }
@@ -400,11 +439,30 @@ const contentClasses = cn(
     "power4.inOut": powInOut(5),
   };
 
-  type DepthApi = {
+  /** Frame-driven number tween shared by the transform variants. */
+  const animateNumber = (
+    from: number,
+    to: number,
+    ms: number,
+    easeFn: (t: number) => number,
+    apply: (value: number) => void,
+    done: () => void,
+  ): (() => void) => {
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (now: number): void => {
+      const t = clamp((now - t0) / ms, 0, 1);
+      apply(from + (to - from) * easeFn(t));
+      if (t < 1) raf = requestAnimationFrame(tick);
+      else done();
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  };
+
+  type CarouselEngine = {
     focus: (index: number, animate?: boolean) => void;
     navigate: (step: number) => void;
-    reframe: () => void;
-    destroy: () => void;
   };
 
   const setupDepth = (
@@ -412,27 +470,28 @@ const contentClasses = cn(
     content: HTMLElement,
     cfg: DepthCfg,
     onFocus: (index: number) => void,
-  ): DepthApi => {
-    const cards = () => [...content.querySelectorAll<HTMLElement>(".aui-carousel-slide")];
-    const veils = () => [...content.querySelectorAll<HTMLElement>(".aui-carousel-slide__depth-veil")];
+    onInteract: () => void,
+  ): CarouselEngine => {
+    // The slides and their injected veils are fixed at setup, so resolve
+    // them once instead of querying on every frame of a tween.
+    const cards = [...content.querySelectorAll<HTMLElement>(".aui-carousel-slide")];
+    const veils = [...content.querySelectorAll<HTMLElement>(".aui-carousel-slide__depth-veil")];
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let pos = 0;
     let focusIndex = 0;
     let scale = 1;
-    let tweenRaf = 0;
+    let cancelTween: (() => void) | null = null;
     let wheelTimer: ReturnType<typeof setTimeout> | null = null;
     let suppressClickUntil = 0;
     let drag: {x: number; startPos: number; lastX: number; lastT: number; v: number; moved: boolean; id: number} | null = null;
 
     const layout = (): void => {
-      const list = cards();
-      const veilsList = veils();
-      const n = list.length;
+      const n = cards.length;
       if (!n) return;
       const dir = cfg.tiltDirection === "left" ? -1 : 1;
       for (let i = 0; i < n; i++) {
-        const el = list[i];
+        const el = cards[i];
         let d = i - pos;
         if (n > 1) {
           d = ((d % n) + n) % n;
@@ -449,22 +508,23 @@ const contentClasses = cn(
         const blurPx = cfg.blur > 0
           ? Math.min(cfg.blur, (back / Math.max(1, cfg.visibleCards)) * cfg.blur)
           : 0;
-        el.style.transform = `translate(-50%, -50%) scale(${scale}) translateX(${tx.toFixed(2)}px) translateZ(${tz.toFixed(2)}px) rotateY(${ry.toFixed(3)}deg)`;
+        el.style.transform = `scale(${scale}) translateX(${tx.toFixed(2)}px) translateZ(${tz.toFixed(2)}px) rotateY(${ry.toFixed(3)}deg)`;
         el.style.opacity = opacity.toFixed(3);
         el.style.filter = `brightness(${brightness.toFixed(3)}) blur(${blurPx.toFixed(2)}px)`;
         el.style.zIndex = String(Math.round(2000 - d * 20));
         el.style.pointerEvents = shown && opacity > 0.05 ? "auto" : "none";
-        const veil = veilsList[i];
+        const veil = veils[i];
         if (veil) veil.style.opacity = clamp(back * cfg.falloff * 1.25, 0, 0.86).toFixed(3);
       }
     };
 
     const killTween = (): void => {
-      if (tweenRaf) { cancelAnimationFrame(tweenRaf); tweenRaf = 0; }
+      cancelTween?.();
+      cancelTween = null;
     };
 
     const settle = (target: number): void => {
-      const n = cards().length;
+      const n = cards.length;
       pos = target;
       if (n > 0) pos = ((pos % n) + n) % n;
       layout();
@@ -474,22 +534,18 @@ const contentClasses = cn(
       killTween();
       const dur = animate && !reduced.matches ? cfg.duration : 0;
       if (dur <= 0) { settle(target); return; }
-      const from = pos;
-      const easeFn = EASE[cfg.ease] ?? EASE["power3.out"];
-      const t0 = performance.now();
-      const step = (now: number): void => {
-        tweenRaf = 0;
-        const t = clamp((now - t0) / dur, 0, 1);
-        pos = from + (target - from) * easeFn(t);
-        layout();
-        if (t < 1) tweenRaf = requestAnimationFrame(step);
-        else settle(target);
-      };
-      tweenRaf = requestAnimationFrame(step);
+      cancelTween = animateNumber(
+        pos,
+        target,
+        dur,
+        EASE[cfg.ease] ?? EASE["power3.out"],
+        (value) => { pos = value; layout(); },
+        () => { cancelTween = null; settle(target); },
+      );
     };
 
     const focus = (rawIndex: number, animate = true): void => {
-      const n = cards().length;
+      const n = cards.length;
       if (!n) return;
       const idx = ((rawIndex % n) + n) % n;
       let delta = idx - pos;
@@ -511,9 +567,10 @@ const contentClasses = cn(
 
     // --- interactions ---
     const onWheel = (e: WheelEvent): void => {
-      if (cards().length < 2 || e.ctrlKey) return;
+      if (cards.length < 2 || e.ctrlKey) return;
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
+      onInteract();
       killTween();
       const raw = e.deltaX;
       const delta = e.deltaMode === 1 ? raw * 24 : raw;
@@ -523,17 +580,19 @@ const contentClasses = cn(
       wheelTimer = setTimeout(() => focus(Math.round(pos), true), 130);
     };
     const onDown = (e: PointerEvent): void => {
-      if (cards().length < 2 || e.button !== 0) return;
+      if (cards.length < 2 || e.button !== 0) return;
       killTween();
       drag = {x: e.clientX, startPos: pos, lastX: e.clientX, lastT: performance.now(), v: 0, moved: false, id: e.pointerId};
     };
     const onMove = (e: PointerEvent): void => {
-      if (!drag || e.pointerId !== drag.id) return;
+      // A pointer released outside the root never reaches onUp, so a
+      // button-less move is the signal to drop the half-started drag.
+      if (!drag || e.pointerId !== drag.id || e.buttons === 0) { drag = null; return; }
       const stepPx = Math.max(cfg.cardWidth * 0.55 * scale, 40);
       const dx = e.clientX - drag.x;
       if (!drag.moved && Math.abs(dx) > 4) {
         drag.moved = true;
-        root.setPointerCapture(drag.id);
+        try { root.setPointerCapture(drag.id); } catch { /* pointer already released */ }
       }
       if (!drag.moved) return;
       const now = performance.now();
@@ -549,6 +608,7 @@ const contentClasses = cn(
       const v = drag.v;
       drag = null;
       if (!wasMoved) return;
+      onInteract();
       const stepPx = Math.max(cfg.cardWidth * 0.55 * scale, 40);
       focus(Math.round(pos - (v * 180) / stepPx), true);
       // Suppress the click that follows a drag on the card. A timestamp
@@ -556,15 +616,19 @@ const contentClasses = cn(
       suppressClickUntil = performance.now() + 300;
     };
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === "ArrowLeft") { e.preventDefault(); navigate(-1); }
-      else if (e.key === "ArrowRight") { e.preventDefault(); navigate(1); }
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      onInteract();
+      navigate(e.key === "ArrowRight" ? 1 : -1);
     };
     const onClick = (e: MouseEvent): void => {
       if (performance.now() < suppressClickUntil) return;
       const card = (e.target as HTMLElement).closest<HTMLElement>(".aui-carousel-slide");
       if (!card) return;
-      const idx = cards().indexOf(card);
-      if (idx >= 0) focus(idx, true);
+      const idx = cards.indexOf(card);
+      if (idx < 0) return;
+      onInteract();
+      focus(idx, true);
     };
 
     root.addEventListener("wheel", onWheel, {passive: false});
@@ -582,23 +646,174 @@ const contentClasses = cn(
     // Autoplay is owned by the classic machinery in setup(): its
     // interval calls step(), which routes through goto() to focus().
 
-    return {
-      focus,
-      navigate,
-      reframe,
-      destroy: () => {
-        killTween();
-        if (wheelTimer) clearTimeout(wheelTimer);
-        ro.disconnect();
-        root.removeEventListener("wheel", onWheel);
-        root.removeEventListener("pointerdown", onDown);
-        root.removeEventListener("pointermove", onMove);
-        root.removeEventListener("pointerup", onUp);
-        root.removeEventListener("pointercancel", onUp);
-        root.removeEventListener("keydown", onKey);
-        content.removeEventListener("click", onClick);
-      },
+    return {focus, navigate};
+  };
+
+  // --- circular variant: the cards follow an arc instead of a scroll rail ---
+  // Ported from Farsify's circular-gallery: each card sits on a circle
+  // whose radius comes from the card spacing and the bend step, and turns
+  // with its tangent, so the strip reads as a ring rotating past the focus.
+  interface CircularCfg {
+    bend: number;
+    arcGap: number;
+    cardWidth: number;
+    visibleCards: number;
+    duration: number;
+    ease: string;
+  }
+
+  const setupCircular = (
+    root: HTMLElement,
+    content: HTMLElement,
+    cfg: CircularCfg,
+    onFocus: (index: number) => void,
+    onInteract: () => void,
+  ): CarouselEngine => {
+    const cards = [...content.querySelectorAll<HTMLElement>(".aui-carousel-slide")];
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Four degrees of turn per bend unit keeps the default (3) gentle.
+    const stepRad = Math.abs(cfg.bend) * (Math.PI / 45);
+    const dir = cfg.bend < 0 ? -1 : 1;
+    const spacing = cfg.cardWidth * (1 + Math.max(0, cfg.arcGap));
+    const curved = stepRad > 0.001 && cards.length > 1;
+    const radius = curved ? spacing / (2 * Math.sin(stepRad / 2)) : Number.POSITIVE_INFINITY;
+    // Centre the arc vertically instead of hanging it below the stage.
+    // Only two cards per side fit the stage, so reserving room for more
+    // would leave a tall empty band under the ring.
+    const arcWindow = Math.min(Math.max(1, cfg.visibleCards), 2);
+    const lift = curved ? (radius * (1 - Math.cos(stepRad * arcWindow))) / 2 : 0;
+    root.style.setProperty("--aui-carousel-arc", `${lift.toFixed(1)}px`);
+    let pos = 0;
+    let focusIndex = 0;
+    let cancelTween: (() => void) | null = null;
+    let wheelTimer: ReturnType<typeof setTimeout> | null = null;
+    let suppressClickUntil = 0;
+    let drag: {x0: number; start: number; lastX: number; lastT: number; v: number; moved: boolean; id: number} | null = null;
+
+    const wrapDelta = (delta: number): number => {
+      const n = cards.length;
+      if (n < 2) return delta;
+      const wrapped = ((delta % n) + n) % n;
+      return wrapped > n / 2 ? wrapped - n : wrapped;
     };
+
+    const layout = (): void => {
+      for (const [i, el] of cards.entries()) {
+        const d = wrapDelta(i - pos);
+        const angle = d * stepRad;
+        const x = curved ? radius * Math.sin(angle) : d * spacing;
+        const y = curved ? dir * (radius * (1 - Math.cos(angle)) - lift) : 0;
+        const turn = curved ? (dir * angle * 180) / Math.PI : 0;
+        const visible = clamp(cfg.visibleCards + 0.5 - Math.abs(d), 0, 1);
+        el.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${turn.toFixed(3)}deg)`;
+        el.style.opacity = visible.toFixed(3);
+        el.style.zIndex = String(Math.round(2000 - Math.abs(d) * 20));
+        el.style.pointerEvents = visible > 0.05 ? "auto" : "none";
+      }
+    };
+
+    const settle = (target: number): void => {
+      pos = target;
+      if (cards.length) pos = ((pos % cards.length) + cards.length) % cards.length;
+      layout();
+    };
+
+    const killTween = (): void => {
+      cancelTween?.();
+      cancelTween = null;
+    };
+
+    const tweenTo = (target: number, animate: boolean): void => {
+      killTween();
+      const ms = animate && !reduced.matches ? cfg.duration : 0;
+      if (ms <= 0) { settle(target); return; }
+      cancelTween = animateNumber(
+        pos,
+        target,
+        ms,
+        EASE[cfg.ease] ?? EASE["power3.out"],
+        (value) => { pos = value; layout(); },
+        () => { cancelTween = null; settle(target); },
+      );
+    };
+
+    const focus = (rawIndex: number, animate = true): void => {
+      if (!cards.length) return;
+      const index = ((rawIndex % cards.length) + cards.length) % cards.length;
+      tweenTo(pos + wrapDelta(index - pos), animate);
+      if (index !== focusIndex) { focusIndex = index; onFocus(index); }
+    };
+    const navigate = (step: number): void => focus(focusIndex + step);
+
+    const onWheel = (e: WheelEvent): void => {
+      if (cards.length < 2 || e.ctrlKey) return;
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      onInteract();
+      killTween();
+      const raw = e.deltaX * (e.deltaMode === 1 ? 24 : 1);
+      pos += clamp(raw / spacing, -0.8, 0.8);
+      layout();
+      if (wheelTimer) clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => focus(Math.round(pos)), 140);
+    };
+
+    const onDown = (e: PointerEvent): void => {
+      if (cards.length < 2 || e.button !== 0) return;
+      killTween();
+      drag = {x0: e.clientX, start: pos, lastX: e.clientX, lastT: performance.now(), v: 0, moved: false, id: e.pointerId};
+    };
+    const onMove = (e: PointerEvent): void => {
+      if (!drag || e.pointerId !== drag.id || e.buttons === 0) { drag = null; return; }
+      const dx = e.clientX - drag.x0;
+      if (!drag.moved && Math.abs(dx) > 4) {
+        drag.moved = true;
+        try { root.setPointerCapture(drag.id); } catch { /* pointer already released */ }
+      }
+      if (!drag.moved) return;
+      const now = performance.now();
+      drag.v = (e.clientX - drag.lastX) / Math.max(now - drag.lastT, 1);
+      drag.lastX = e.clientX;
+      drag.lastT = now;
+      pos = drag.start - dx / spacing;
+      layout();
+    };
+    const onUp = (): void => {
+      if (!drag) return;
+      const {moved, v} = drag;
+      drag = null;
+      if (!moved) return;
+      onInteract();
+      focus(Math.round(pos - (v * 160) / spacing));
+      // A click follows a drag on a card; ignore it so the drag does not
+      // also re-focus whatever ended up under the pointer.
+      suppressClickUntil = performance.now() + 300;
+    };
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      onInteract();
+      navigate(e.key === "ArrowRight" ? 1 : -1);
+    };
+    const onClick = (e: MouseEvent): void => {
+      if (performance.now() < suppressClickUntil) return;
+      const card = (e.target as HTMLElement).closest<HTMLElement>(".aui-carousel-slide");
+      if (!card) return;
+      const index = cards.indexOf(card);
+      if (index < 0) return;
+      onInteract();
+      focus(index);
+    };
+
+    root.addEventListener("wheel", onWheel, {passive: false});
+    root.addEventListener("pointerdown", onDown);
+    root.addEventListener("pointermove", onMove);
+    root.addEventListener("pointerup", onUp);
+    root.addEventListener("pointercancel", onUp);
+    root.addEventListener("keydown", onKey);
+    content.addEventListener("click", onClick);
+
+    return {focus, navigate};
   };
 
   // Scroll-snap sync: scrolling is the source of truth; the script
@@ -619,35 +834,35 @@ const contentClasses = cn(
     const indicatorsWrap = root.querySelector<HTMLElement>(".aui-carousel__indicators");
     let programmatic = false;
     const isDepth = root.dataset.variant === "depth" && !!cfg.depthCfg;
+    const isCircular = root.dataset.variant === "circular" && !!cfg.circularCfg;
 
-    // Depth mode needs its own image cards and tint veil; inject them
-    // into each slide from its first <img> so the authoring API stays
-    // the same (<CarouselSlide><img …/></CarouselSlide>).
-    if (isDepth) {
+    // The transform variants render the first <img> of each slide as a
+    // cropped card cover, so the authoring API stays the same
+    // (<CarouselSlide><img …/></CarouselSlide>). Depth adds a tint veil.
+    if (isDepth || isCircular) {
       for (const slide of slides()) {
         const img = slide.querySelector<HTMLImageElement>("img");
         if (!img) continue;
-        img.classList.add("aui-carousel__depth-img");
+        img.classList.add("aui-carousel__cover");
         img.draggable = false;
+        if (!isDepth) continue;
         const veil = document.createElement("span");
         veil.className = "aui-carousel-slide__depth-veil";
         slide.appendChild(veil);
       }
     }
 
-    const depth = isDepth
-      ? setupDepth(root, content, cfg.depthCfg as DepthCfg, (i) => setActive(i))
-      : null;
+    const engine = isDepth
+      ? setupDepth(root, content, cfg.depthCfg as DepthCfg, (i) => setActive(i), () => markInteraction())
+      : isCircular
+        ? setupCircular(root, content, cfg.circularCfg as CircularCfg, (i) => setActive(i), () => markInteraction())
+        : null;
 
-    // Single navigation entry point: depth tweens transforms, the
-    // classic variants scroll the snap container.
-    const goto = (i: number, animate = true): void => {
-      if (depth) {
-        depth.focus(i, animate);
-      } else {
-        scrollToSlide(i);
-        void animate;
-      }
+    // Single navigation entry point: the transform variants tween their
+    // own geometry, the classic variants scroll the snap container.
+    const goto = (i: number): void => {
+      if (engine) engine.focus(i);
+      else scrollToSlide(i);
     };
 
     const scrollToSlide = (i: number) => {
@@ -779,13 +994,13 @@ const contentClasses = cn(
     });
 
     content.addEventListener("scroll", () => {
-      if (programmatic || depth) return;
+      if (programmatic || engine) return;
       const i = activeFromScroll();
       if (String(i) !== root.dataset.index) setActive(i);
     }, {passive: true});
 
     content.addEventListener("keydown", (e) => {
-      if (depth) return; // depth engine owns keyboard on the root
+      if (engine) return; // the transform engines own keyboard on the root
       const vertical = root.dataset.orientation === "vertical";
       const prevKey = vertical ? "ArrowUp" : "ArrowLeft";
       const nextKey = vertical ? "ArrowDown" : "ArrowRight";
@@ -909,14 +1124,14 @@ const contentClasses = cn(
     // Initial state: land on defaultIndex without smooth scrolling.
     const initial = slides();
     const start = Math.max(0, Math.min(cfg.defaultIndex ?? 0, initial.length - 1));
-    if (!depth && start > 0 && initial[start]) {
+    if (!engine && start > 0 && initial[start]) {
       const horizontal = root.dataset.orientation !== "vertical";
       const target = initial[start];
       if (horizontal) content.scrollLeft = target.offsetLeft;
       else content.scrollTop = target.offsetTop;
     }
     setActive(start);
-    if (depth) depth.focus(start, false);
+    engine?.focus(start, false);
   };
 
   document.querySelectorAll<HTMLElement>(".aui-carousel").forEach(setup);
@@ -1197,9 +1412,7 @@ const contentClasses = cn(
   /* No overflow clipping here: a non-visible overflow flattens the
      preserve-3d ordering, so the scene is clipped at the root instead. */
   .aui-carousel--depth .aui-carousel__stage {
-    position: relative;
     min-block-size: var(--aui-carousel-card-h, 380px);
-    border-radius: var(--ui-radius-md);
     transform-style: preserve-3d;
   }
 
@@ -1209,11 +1422,17 @@ const contentClasses = cn(
     display: block;
     overflow: visible;
     transform-style: preserve-3d;
+    /* A receding card sits at a negative Z, which preserves-3d paints
+       behind this element's own box; without this the content layer
+       swallows every click on a side card before it reaches the card. */
+    pointer-events: none;
   }
 
   /* Slides come from CarouselSlide's own scope, so the card geometry has
      to be :global to reach them from this component's styles. */
-  .aui-carousel--depth :global(.aui-carousel-slide) {
+  /* Both transform variants place their cards themselves, so a slide is
+     an absolutely centred box instead of a flex item. */
+  :is(.aui-carousel--depth, .aui-carousel--circular) :global(.aui-carousel-slide) {
     position: absolute;
     inset-block-start: 50%;
     inset-inline-start: 50%;
@@ -1223,17 +1442,30 @@ const contentClasses = cn(
     overflow: hidden;
     border-radius: var(--aui-carousel-card-radius, 18px);
     background: var(--ui-muted);
-    box-shadow:
-      0 30px 60px -20px color-mix(in srgb, var(--ui-foreground) 55%, transparent),
-      0 8px 20px -10px color-mix(in srgb, var(--ui-foreground) 35%, transparent);
+    /* Logical margins center the physical transform coordinate system in RTL. */
+    margin-inline-start: calc(var(--aui-carousel-card-w, 300px) * -0.5);
+    margin-block-start: calc(var(--aui-carousel-card-h, 380px) * -0.5);
     transform-origin: center center;
-    transform: translate(-50%, -50%);
     will-change: transform, opacity, filter;
     cursor: pointer;
+    pointer-events: auto;
     scroll-snap-align: none;
   }
 
-  .aui-carousel--depth :global(.aui-carousel__depth-img) {
+  .aui-carousel--depth :global(.aui-carousel-slide) {
+    box-shadow:
+      0 30px 60px -20px color-mix(in srgb, var(--ui-foreground) 55%, transparent),
+      0 8px 20px -10px color-mix(in srgb, var(--ui-foreground) 35%, transparent);
+  }
+
+  .aui-carousel--circular :global(.aui-carousel-slide) {
+    box-shadow:
+      0 18px 38px -16px color-mix(in srgb, var(--ui-foreground) 45%, transparent),
+      0 6px 14px -8px color-mix(in srgb, var(--ui-foreground) 30%, transparent);
+  }
+
+  .aui-carousel--depth :global(.aui-carousel__cover),
+  .aui-carousel--circular :global(.aui-carousel__cover) {
     display: block;
     inline-size: 100%;
     block-size: 100%;
@@ -1251,8 +1483,8 @@ const contentClasses = cn(
     mix-blend-mode: multiply;
   }
 
-  /* Depth arrows sit outside the card stack, centred vertically. */
-  .aui-carousel--depth .aui-carousel__button--overlay {
+  /* Arrows on the transform variants sit outside the card stack. */
+  :is(.aui-carousel--depth, .aui-carousel--circular) .aui-carousel__button--overlay {
     position: absolute;
     inset-block-start: 50%;
     translate: 0 -50%;
@@ -1264,16 +1496,29 @@ const contentClasses = cn(
     backdrop-filter: blur(8px);
   }
 
-  .aui-carousel--depth .aui-carousel__overlay-buttons {
-    inset-block: 0;
-  }
-
-  .aui-carousel--depth .aui-carousel__button--overlay[data-action="prev"] {
+  :is(.aui-carousel--depth, .aui-carousel--circular) .aui-carousel__button--overlay[data-action="prev"] {
     inset-inline-start: max(var(--ui-space-4), calc(50% - var(--aui-carousel-arrow-offset, 212px)));
   }
 
-  .aui-carousel--depth .aui-carousel__button--overlay[data-action="next"] {
+  :is(.aui-carousel--depth, .aui-carousel--circular) .aui-carousel__button--overlay[data-action="next"] {
     inset-inline-end: max(var(--ui-space-4), calc(50% - var(--aui-carousel-arrow-offset, 212px)));
+  }
+
+  /* The ring fills the stage edge to edge, so its arrows hug the frame
+     instead of floating over the two inner cards. */
+  .aui-carousel--circular .aui-carousel__button--overlay[data-action="prev"] {
+    inset-inline-start: var(--ui-space-3);
+  }
+
+  .aui-carousel--circular .aui-carousel__button--overlay[data-action="next"] {
+    inset-inline-end: var(--ui-space-3);
+  }
+
+  /* Cards are placed by translateX, which does not mirror under RTL, so
+     the arrows keep their physical sides and the dots their order. */
+  :is(.aui-carousel--depth, .aui-carousel--circular) .aui-carousel__overlay-buttons,
+  :is(.aui-carousel--depth, .aui-carousel--circular) .aui-carousel__indicators {
+    direction: ltr;
   }
 
   /* Dots sit in normal flow below the cards, clear of the stack, on an
@@ -1282,7 +1527,6 @@ const contentClasses = cn(
     position: static;
     justify-self: center;
     align-self: center;
-    direction: ltr;
     align-items: center;
     gap: var(--ui-space-2);
     padding: 0.375rem;
@@ -1303,15 +1547,60 @@ const contentClasses = cn(
   .aui-carousel--depth .aui-carousel__indicators :global(.aui-carousel__indicator[data-active="true"]) {
     inline-size: 20px;
     background: var(--ui-primary);
+    transform: none;
   }
 
+  /* --- variant="circular": the cards follow an arc --- */
+
+  .aui-carousel--circular {
+    position: relative;
+    overflow: hidden;
+    row-gap: var(--ui-space-4);
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }
+
+  .aui-carousel--circular:active {
+    cursor: grabbing;
+  }
+
+  /* The stage reserves the arc's lift on both sides (set from the
+     engine) so no card is clipped by the stage while it turns. */
+  .aui-carousel--circular .aui-carousel__stage {
+    min-block-size: calc(var(--aui-carousel-card-h, 380px) + var(--aui-carousel-arc, 0px) * 2);
+  }
+
+  /* The fade lives on the card layer so the arrows and dots stay crisp. */
+  .aui-carousel--circular .aui-carousel__content {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    /* The layer spans the whole stage, including the dots pulled up under
+       the cards; only the cards themselves are hit targets. */
+    pointer-events: none;
+    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  }
+
+  /* The stage reserves the arc's full swing, most of which sits below
+     the cards; pull the dots back up under them. */
+  .aui-carousel--circular .aui-carousel__indicators {
+    position: relative;
+    z-index: 1;
+    margin-block-start: calc(var(--ui-space-2) - var(--aui-carousel-arc, 0px) * 2);
+  }
+
+
   @media (prefers-reduced-motion: reduce) {
-    .aui-carousel--depth :global(.aui-carousel-slide) {
+    :is(.aui-carousel--depth, .aui-carousel--circular) :global(.aui-carousel-slide) {
       will-change: auto;
     }
 
-    .aui-carousel--depth .aui-carousel__button--overlay,
-    .aui-carousel--depth .aui-carousel__indicators :global(.aui-carousel__indicator) {
+    :is(.aui-carousel--depth, .aui-carousel--circular) .aui-carousel__button--overlay,
+    :is(.aui-carousel--depth, .aui-carousel--circular) .aui-carousel__indicators :global(.aui-carousel__indicator) {
       transition: none;
     }
   }
